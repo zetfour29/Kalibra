@@ -5,7 +5,7 @@ import { APP_NAME } from '@/lib/brand';
 
 export const metadata: Metadata = {
   title: `Helpdesk Layanan | Portal Pelapor ${APP_NAME}`,
-  description: 'Pusat bantuan terpadu kendala fasilitas kampus UNJ dan panduan pelaporan BPU.'
+  description: 'Pusat bantuan terpadu kendala fasilitas kampus UNJ dan panduan pelaporan Sarpras FT UNJ.'
 };
 
 export default function PelaporAiChatPage() {

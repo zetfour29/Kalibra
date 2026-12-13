@@ -45,7 +45,12 @@ export default function TeknisiDashboardPage() {
   );
 
   const ditugaskan = myTasks.filter((t) => t.status === 'Menunggu').length;
-  const dikerjakan = myTasks.filter((t) => t.status === 'Diproses').length;
+  const dikerjakan = myTasks.filter(
+    (t) =>
+      t.status === 'Diproses' ||
+      t.status === 'Dalam Perbaikan' ||
+      t.status === 'Menunggu Persetujuan'
+  ).length;
   const selesai = myTasks.filter((t) => t.status === 'Selesai').length;
   const ratingSummary = React.useMemo(() => getTeknisiSatisfaction('Budi Santoso'), []);
 
@@ -58,19 +63,20 @@ export default function TeknisiDashboardPage() {
     <PageContainer>
       <div className='flex flex-1 flex-col space-y-6 pb-8'>
         {/* Header */}
-        <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-4'>
-          <div>
+        <div className='flex flex-col lg:flex-row lg:items-center justify-between gap-4'>
+          <div className='min-w-0'>
             <h2 className='text-2xl font-bold tracking-tight'>Dashboard Teknisi</h2>
             <p className='text-muted-foreground text-sm'>
               Ringkasan disposisi tugas perbaikan dan evaluasi kinerja penanganan sarana prasarana
               FT UNJ.
             </p>
           </div>
-          <div className='flex items-center gap-2 flex-wrap'>
+          <div className='flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap'>
             <Button
               variant='outline'
               render={<Link href='/teknisi/kepuasan' aria-label='Kepuasan Pelanggan' />}
               size='sm'
+              className='whitespace-nowrap'
             >
               <Icons.star className='mr-1.5 size-4 text-amber-500' />
               Kepuasan Pelanggan
@@ -78,6 +84,7 @@ export default function TeknisiDashboardPage() {
             <Button
               render={<Link href='/teknisi/tugas' aria-label='Kelola Laporan Ditugaskan' />}
               size='sm'
+              className='whitespace-nowrap'
             >
               <Icons.clipboardCheck className='mr-1.5 size-4' />
               Kelola Laporan Ditugaskan
@@ -186,12 +193,12 @@ export default function TeknisiDashboardPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className='w-[130px]'>ID Laporan</TableHead>
+                  <TableHead className='w-[115px]'>ID Laporan</TableHead>
                   <TableHead>Kendala Sarana</TableHead>
                   <TableHead>Kategori</TableHead>
                   <TableHead>Lokasi &amp; Ruang</TableHead>
-                  <TableHead>Tanggal Lapor</TableHead>
-                  <TableHead className='text-right'>Status</TableHead>
+                  <TableHead className='w-[110px]'>Tanggal Lapor</TableHead>
+                  <TableHead className='w-[168px] text-center'>Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -201,27 +208,31 @@ export default function TeknisiDashboardPage() {
                     onClick={() => handleRowClick(item)}
                     className='cursor-pointer hover:bg-muted/50 transition-colors'
                   >
-                    <TableCell className='font-mono text-xs font-semibold'>{item.id}</TableCell>
-                    <TableCell className='font-medium max-w-[240px] truncate'>
+                    <TableCell className='font-mono text-xs font-semibold whitespace-nowrap'>
+                      {item.id}
+                    </TableCell>
+                    <TableCell className='font-medium max-w-[200px] truncate'>
                       {item.judul}
                     </TableCell>
                     <TableCell>
-                      <Badge variant='outline' className='text-xs font-normal'>
+                      <Badge variant='outline' className='text-xs font-normal whitespace-nowrap'>
                         {item.kategori}
                       </Badge>
                     </TableCell>
-                    <TableCell className='text-xs text-muted-foreground'>{item.lokasi}</TableCell>
+                    <TableCell className='text-xs text-muted-foreground max-w-[180px] truncate'>
+                      {item.lokasi}
+                    </TableCell>
                     <TableCell className='text-xs text-muted-foreground whitespace-nowrap'>
                       {item.tanggal}
                     </TableCell>
-                    <TableCell className='text-right'>{renderStatusBadge(item.status)}</TableCell>
+                    <TableCell className='text-center'>{renderStatusBadge(item.status)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           </CardContent>
           <CardFooter className='border-t py-3 text-xs text-muted-foreground flex justify-between items-center'>
-            <span>Menampilkan antrean tugas aktif teknisi BPU</span>
+            <span>Menampilkan antrean tugas aktif teknisi Sarpras FT UNJ</span>
             <span className='italic'>Klik baris untuk membuka rincian penugasan</span>
           </CardFooter>
         </Card>

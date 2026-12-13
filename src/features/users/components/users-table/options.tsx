@@ -4,6 +4,6 @@ export const ROLE_OPTIONS = [
   { value: 'Teknisi Listrik', label: 'Teknisi Listrik' },
   { value: 'Teknisi HVAC / AC', label: 'Teknisi HVAC / AC' },
   { value: 'Teknisi Sarpras & Sipil', label: 'Teknisi Sarpras & Sipil' },
-  { value: 'Pimpinan BPU', label: 'Pimpinan BPU' },
+  { value: 'Pimpinan Sarpras FT UNJ', label: 'Pimpinan Sarpras FT UNJ' },
   { value: 'Super Admin', label: 'Super Admin' }
 ];

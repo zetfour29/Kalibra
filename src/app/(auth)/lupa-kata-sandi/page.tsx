@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import ForgotPasswordView from '@/features/auth/components/forgot-password-view';
 import type { Metadata } from 'next';
 import { APP_NAME, APP_TAGLINE } from '@/lib/brand';
@@ -8,6 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default function LupaKataSandiPage() {
-  return <ForgotPasswordView />;
+  return (
+    <Suspense fallback={null}>
+      <ForgotPasswordView />
+    </Suspense>
+  );
 }
 

@@ -1,35 +1,17 @@
-export type StatusLaporan = 'Menunggu' | 'Diproses' | 'Selesai' | 'Ditolak';
+export type StatusLaporan = 'Menunggu' | 'Diproses' | 'Dalam Perbaikan' | 'Menunggu Persetujuan' | 'Selesai' | 'Ditolak';
 export type KategoriLaporan =
-  | 'Listrik'
-  | 'AC / Pendingin Ruangan'
-  | 'Plumbing / Saluran Air'
-  | 'Furniture / Mebel'
-  | 'Multimedia / Audio Visual'
-  | 'Struktur Bangunan'
-  | 'Lift / Elevator'
-  | 'Kebakaran / APAR'
-  | 'Jaringan / Internet'
-  | 'Pintu / Jendela / Kunci'
-  | 'Kebersihan / Sanitasi'
-  | 'Parkir / Area Luar'
-  | 'Taman / Lansekap'
-  | 'CCTV / Keamanan'
-  | 'Papan Informasi / Signage'
-  | 'Aksesibilitas / Difabel';
+  | 'Elektrikal'
+  | 'Plumbing / Sanitasi'
+  | 'Bangunan & Fasilitas Kelas'
+  | 'Dampak Lingkungan';
 
 export type GedungKampus =
+  | 'Gedung L FT UNJ'
   | 'Dewi Sartika'
-  | 'Bung Hatta'
-  | 'Gedung L (Lab & Bengkel FT)'
   | 'Ki Hajar Dewantara'
-  | 'RA Kartini'
-  | 'Gedung Sertifikasi Guru'
-  | 'Gedung Daksinapati'
-  | 'Gedung Hasyim Ashari'
-  | 'Perpustakaan Pusat'
-  | 'Gedung Rektorat'
-  | 'Gedung Student Center'
-  | 'Masjid Nurul Irfan';
+  | 'Bung Hatta'
+  | 'Lab & Bengkel Teknik Elektro & Mesin FT'
+  | 'Musholla & Area Parkir FT UNJ';
 
 export interface LaporanItem {
   id: string;
@@ -48,6 +30,7 @@ export interface LaporanItem {
   tanggal: string;
   prioritas?: 'Rendah' | 'Sedang' | 'Tinggi' | 'Darurat';
   fotoUrl?: string;
+  fotoPengerjaanUrl?: string;
   catatanTeknisi?: string;
   catatanPimpinan?: string;
   feedback?: {
@@ -58,46 +41,82 @@ export interface LaporanItem {
 }
 
 export const DAFTAR_GEDUNG: GedungKampus[] = [
+  'Gedung L FT UNJ',
   'Dewi Sartika',
-  'Bung Hatta',
-  'Gedung L (Lab & Bengkel FT)',
   'Ki Hajar Dewantara',
-  'RA Kartini',
-  'Gedung Sertifikasi Guru',
-  'Gedung Daksinapati',
-  'Gedung Hasyim Ashari',
-  'Perpustakaan Pusat',
-  'Gedung Rektorat',
-  'Gedung Student Center',
-  'Masjid Nurul Irfan'
+  'Bung Hatta',
+  'Lab & Bengkel Teknik Elektro & Mesin FT',
+  'Musholla & Area Parkir FT UNJ'
 ];
 
 export const DAFTAR_KATEGORI: KategoriLaporan[] = [
-  'Listrik',
-  'AC / Pendingin Ruangan',
-  'Plumbing / Saluran Air',
-  'Furniture / Mebel',
-  'Multimedia / Audio Visual',
-  'Struktur Bangunan',
-  'Lift / Elevator',
-  'Kebakaran / APAR',
-  'Jaringan / Internet',
-  'Pintu / Jendela / Kunci',
-  'Kebersihan / Sanitasi',
-  'Parkir / Area Luar',
-  'Taman / Lansekap',
-  'CCTV / Keamanan',
-  'Papan Informasi / Signage',
-  'Aksesibilitas / Difabel'
+  'Elektrikal',
+  'Plumbing / Sanitasi',
+  'Bangunan & Fasilitas Kelas',
+  'Dampak Lingkungan'
 ];
 
-export const DAFTAR_STATUS: StatusLaporan[] = ['Menunggu', 'Diproses', 'Selesai', 'Ditolak'];
+export const DAFTAR_STATUS: StatusLaporan[] = [
+  'Menunggu',
+  'Dalam Perbaikan',
+  'Menunggu Persetujuan',
+  'Selesai',
+  'Ditolak'
+];
+
+export type KetersediaanTeknisi = 'Tersedia' | 'Sedang Bertugas' | 'Tidak Tersedia';
+
+export interface TeknisiMasterItem {
+  id: string;
+  nama: string;
+  spesialisasi: string;
+  ketersediaan: KetersediaanTeknisi;
+  tugasAktif: number;
+}
+
+export const TEKNISI_MASTER: TeknisiMasterItem[] = [
+  {
+    id: 'TEK-01',
+    nama: 'Budi Santoso, S.T.',
+    spesialisasi: 'Elektrikal & Pendingin Ruangan',
+    ketersediaan: 'Sedang Bertugas',
+    tugasAktif: 2
+  },
+  {
+    id: 'TEK-02',
+    nama: 'Agus Setiawan',
+    spesialisasi: 'Plumbing / Sanitasi & Air',
+    ketersediaan: 'Tersedia',
+    tugasAktif: 0
+  },
+  {
+    id: 'TEK-03',
+    nama: 'Hendra Wijaya',
+    spesialisasi: 'Bangunan & Fasilitas Kelas',
+    ketersediaan: 'Tersedia',
+    tugasAktif: 1
+  },
+  {
+    id: 'TEK-04',
+    nama: 'Rudi Hartono',
+    spesialisasi: 'Dampak Lingkungan & Area Luar',
+    ketersediaan: 'Sedang Bertugas',
+    tugasAktif: 3
+  },
+  {
+    id: 'TEK-05',
+    nama: 'Darmawan Putra',
+    spesialisasi: 'Elektrikal & Jaringan Lab',
+    ketersediaan: 'Tidak Tersedia',
+    tugasAktif: 4
+  }
+];
 
 export const MOCK_LAPORAN: LaporanItem[] = [
   {
     id: 'LAP-2026-001',
     judul: 'AC Ruang Kuliah 402 Tidak Dingin',
-    kategori: 'AC / Pendingin Ruangan',
+    kategori: 'Elektrikal',
     gedung: 'Dewi Sartika',
     lantai: 'Lantai 4',
     ruang: 'R. 402 Lt. 4',
@@ -107,8 +126,8 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporNama: 'Ahmad Fauzi (Sivitas UNJ)',
     pelaporEmail: 'ahmad.fauzi@mhs.unj.ac.id',
     pelaporTelepon: '081234567890',
-    teknisiNama: 'Budi Santoso (Teknisi BPU)',
-    status: 'Diproses',
+    teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
+    status: 'Dalam Perbaikan',
     prioritas: 'Sedang',
     tanggal: '2026-10-23',
     catatanTeknisi: 'Pemeriksaan tekanan freon dan pembersihan filter indoor sedang dilakukan.'
@@ -116,7 +135,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
   {
     id: 'LAP-2026-002',
     judul: 'Lampu LED Koridor Lt. 2 Mati Total',
-    kategori: 'Listrik',
+    kategori: 'Elektrikal',
     gedung: 'Bung Hatta',
     lantai: 'Lantai 2',
     ruang: 'Koridor Barat Lt. 2',
@@ -125,7 +144,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporNama: 'Siti Rahmawati',
     pelaporEmail: 'siti.rahma@unj.ac.id',
     pelaporTelepon: '081398765432',
-    teknisiNama: 'Budi Santoso (Teknisi BPU)',
+    teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
     status: 'Selesai',
     prioritas: 'Tinggi',
     tanggal: '2026-10-22',
@@ -133,14 +152,14 @@ export const MOCK_LAPORAN: LaporanItem[] = [
       'Penggantian ballast dan lampu LED panel 18W selesai dilakukan. Kondisi menyala normal.',
     feedback: {
       rating: 5,
-      komentar: 'Penanganan sangat cepat dan koridor kembali terang. Terima kasih tim BPU!',
+      komentar: 'Penanganan sangat cepat dan koridor kembali terang. Terima kasih tim Sarpras FT UNJ!',
       tanggal: '2026-10-22'
     }
   },
   {
     id: 'LAP-2026-003',
     judul: 'Keran Air Wastafel Toilet Pria Bocor',
-    kategori: 'Plumbing / Saluran Air',
+    kategori: 'Plumbing / Sanitasi',
     gedung: 'Ki Hajar Dewantara',
     lantai: 'Lantai 1',
     ruang: 'Toilet Lt. 1 Samping Musholla',
@@ -163,7 +182,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
   {
     id: 'LAP-2026-004',
     judul: 'Proyektor Ruang Seminar Mati Saat Presentasi',
-    kategori: 'Multimedia / Audio Visual',
+    kategori: 'Elektrikal',
     gedung: 'Dewi Sartika',
     lantai: 'Lantai 2',
     ruang: 'Aula Serbaguna Lt. 2',
@@ -172,7 +191,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporNama: 'Drs. Hendro Wibowo',
     pelaporEmail: 'hendro.wibowo@unj.ac.id',
     pelaporTelepon: '081211223344',
-    teknisiNama: 'Budi Santoso (Teknisi BPU)',
+    teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
     status: 'Menunggu',
     prioritas: 'Darurat',
     tanggal: '2026-10-24'
@@ -180,17 +199,17 @@ export const MOCK_LAPORAN: LaporanItem[] = [
   {
     id: 'LAP-2026-005',
     judul: '10 Kursi Kuliah Sandaran Patah',
-    kategori: 'Furniture / Mebel',
-    gedung: 'RA Kartini',
+    kategori: 'Bangunan & Fasilitas Kelas',
+    gedung: 'Gedung L FT UNJ',
     lantai: 'Lantai 2',
     ruang: 'R. 205 Lt. 2',
-    lokasi: 'Gedung RA Kartini, R. 205',
+    lokasi: 'Gedung L FT UNJ, R. Kuliah 205',
     deskripsi:
       'Beberapa kursi lipat mahasiswa baud sambungannya copot sehingga tidak aman diduduki.',
     pelaporNama: 'Ahmad Fauzi (Sivitas UNJ)',
     pelaporEmail: 'ahmad.fauzi@mhs.unj.ac.id',
     pelaporTelepon: '081234567890',
-    teknisiNama: 'Tim Mebel BPU',
+    teknisiNama: 'Tim Sarpras FT UNJ',
     status: 'Menunggu',
     prioritas: 'Rendah',
     tanggal: '2026-10-24'
@@ -198,17 +217,17 @@ export const MOCK_LAPORAN: LaporanItem[] = [
   {
     id: 'LAP-2026-006',
     judul: 'Stop Kontak Meja Dosen Konslet',
-    kategori: 'Listrik',
-    gedung: 'Gedung Sertifikasi Guru',
+    kategori: 'Elektrikal',
+    gedung: 'Lab & Bengkel Teknik Elektro & Mesin FT',
     lantai: 'Lantai 3',
     ruang: 'R. Rapat 301',
-    lokasi: 'Gedung Sertifikasi Guru, R. 301',
+    lokasi: 'Lab Komputer & STI Gedung L FT, R. 301',
     deskripsi: 'Stop kontak mengeluarkan bau terbakar dan memicu saklar MCB turun.',
     pelaporNama: 'Rian Pratama',
     pelaporEmail: 'rian.pratama@unj.ac.id',
     pelaporTelepon: '081555667788',
-    teknisiNama: 'Budi Santoso (Teknisi BPU)',
-    status: 'Diproses',
+    teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
+    status: 'Menunggu Persetujuan',
     prioritas: 'Darurat',
     tanggal: '2026-10-23',
     catatanTeknisi: 'Penggantian soket colokan dan isolasi ulang jalur kabel sedang dipersiapkan.'
@@ -216,7 +235,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
   {
     id: 'LAP-2026-007',
     judul: 'Kabel VGA/HDMI Ruang Microteaching Rusak',
-    kategori: 'Multimedia / Audio Visual',
+    kategori: 'Elektrikal',
     gedung: 'Ki Hajar Dewantara',
     lantai: 'Lantai 3',
     ruang: 'Lab Microteaching Lt. 3',
@@ -226,7 +245,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporNama: 'Dewi Lestari',
     pelaporEmail: 'dewi.lestari@unj.ac.id',
     pelaporTelepon: '081777889900',
-    teknisiNama: 'Budi Santoso (Teknisi BPU)',
+    teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
     status: 'Selesai',
     prioritas: 'Rendah',
     tanggal: '2026-10-20',
@@ -240,7 +259,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
   {
     id: 'LAP-2026-008',
     judul: 'Saluran Pembuangan AC Menetes ke Meja Mahasiswa',
-    kategori: 'AC / Pendingin Ruangan',
+    kategori: 'Elektrikal',
     gedung: 'Bung Hatta',
     lantai: 'Lantai 1',
     ruang: 'R. 104 Lt. 1',
@@ -249,7 +268,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporNama: 'Ahmad Fauzi (Sivitas UNJ)',
     pelaporEmail: 'ahmad.fauzi@mhs.unj.ac.id',
     pelaporTelepon: '081234567890',
-    teknisiNama: 'Budi Santoso (Teknisi BPU)',
+    teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
     status: 'Selesai',
     prioritas: 'Sedang',
     tanggal: '2026-10-19',
@@ -263,7 +282,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
   {
     id: 'LAP-2026-009',
     judul: 'Lift Penumpang Barat Macet di Lantai 3',
-    kategori: 'Lift / Elevator',
+    kategori: 'Bangunan & Fasilitas Kelas',
     gedung: 'Dewi Sartika',
     lantai: 'Lantai 3',
     ruang: 'Area Lift Barat Lt. 3',
@@ -273,8 +292,8 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporNama: 'Dr. Ratna Sari, M.Pd.',
     pelaporEmail: 'ratna.sari@unj.ac.id',
     pelaporTelepon: '081298877665',
-    teknisiNama: 'Budi Santoso (Teknisi BPU)',
-    status: 'Diproses',
+    teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
+    status: 'Dalam Perbaikan',
     prioritas: 'Darurat',
     tanggal: '2026-10-24',
     catatanTeknisi:
@@ -282,12 +301,12 @@ export const MOCK_LAPORAN: LaporanItem[] = [
   },
   {
     id: 'LAP-2026-010',
-    judul: 'Pompa Pendorong Air Musholla Kartini Mati',
-    kategori: 'Plumbing / Saluran Air',
-    gedung: 'RA Kartini',
+    judul: 'Pompa Pendorong Air Musholla FT UNJ Mati',
+    kategori: 'Plumbing / Sanitasi',
+    gedung: 'Gedung L FT UNJ',
     lantai: 'Lantai 1',
     ruang: 'Tempat Wudhu Musholla',
-    lokasi: 'Gedung RA Kartini, Musholla Lt. 1',
+    lokasi: 'Musholla & Area Parkir FT UNJ, Lt. 1',
     deskripsi:
       'Debit air wudhu sangat kecil karena booster pump tidak otomatis menyala saat kran dibuka.',
     pelaporNama: 'Ahmad Fauzi (Sivitas UNJ)',
@@ -308,18 +327,18 @@ export const MOCK_LAPORAN: LaporanItem[] = [
   {
     id: 'LAP-2026-011',
     judul: 'Audio Amplifier & Mic Dosen R. 201 Berdengung',
-    kategori: 'Multimedia / Audio Visual',
-    gedung: 'Gedung Daksinapati',
+    kategori: 'Elektrikal',
+    gedung: 'Dewi Sartika',
     lantai: 'Lantai 2',
     ruang: 'R. Kuliah 201',
-    lokasi: 'Gedung Daksinapati, R. 201 Lt. 2',
+    lokasi: 'Gedung Dewi Sartika, R. Kuliah FT 201 Lt. 2',
     deskripsi:
       'Sound system mengeluarkan suara dengung ground loop tajam saat wireless mic dinyalakan.',
     pelaporNama: 'Drs. Hendro Wibowo',
     pelaporEmail: 'hendro.wibowo@unj.ac.id',
     pelaporTelepon: '081211223344',
-    teknisiNama: 'Budi Santoso (Teknisi BPU)',
-    status: 'Diproses',
+    teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
+    status: 'Menunggu Persetujuan',
     prioritas: 'Sedang',
     tanggal: '2026-10-23',
     catatanTeknisi: 'Grounding panel audio sedang dipasang filter isolator impedansi.'
@@ -327,11 +346,11 @@ export const MOCK_LAPORAN: LaporanItem[] = [
   {
     id: 'LAP-2026-012',
     judul: 'Kebocoran Atap Plafon Gypsum R. Dosen',
-    kategori: 'Struktur Bangunan',
-    gedung: 'Gedung Hasyim Ashari',
+    kategori: 'Bangunan & Fasilitas Kelas',
+    gedung: 'Ki Hajar Dewantara',
     lantai: 'Lantai 4',
     ruang: 'R. Dosen Manajemen Pendidikan',
-    lokasi: 'Gedung Hasyim Ashari, R. Dosen Lt. 4',
+    lokasi: 'Gedung Ki Hajar Dewantara (Area FT), R. Dosen Lt. 4',
     deskripsi:
       'Air hujan merembes dari sambungan talang dak atap hingga plafon gypsum melengkung dan menetes.',
     pelaporNama: 'Dr. Bambang Irawan',
@@ -345,7 +364,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
   {
     id: 'LAP-2026-013',
     judul: '15 Kursi Kuliah Lipat Baut Patah & Meja Goyang',
-    kategori: 'Furniture / Mebel',
+    kategori: 'Bangunan & Fasilitas Kelas',
     gedung: 'Bung Hatta',
     lantai: 'Lantai 3',
     ruang: 'R. 308 Lt. 3',
@@ -355,7 +374,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporNama: 'Siti Rahmawati',
     pelaporEmail: 'siti.rahma@unj.ac.id',
     pelaporTelepon: '081398765432',
-    teknisiNama: 'Tim Mebel BPU',
+    teknisiNama: 'Tim Sarpras FT UNJ',
     status: 'Selesai',
     prioritas: 'Rendah',
     tanggal: '2026-10-18',
@@ -369,7 +388,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
   {
     id: 'LAP-2026-014',
     judul: 'Pintu Emergency Exit Lt. 2 Terjepit',
-    kategori: 'Pintu / Jendela / Kunci',
+    kategori: 'Bangunan & Fasilitas Kelas',
     gedung: 'Ki Hajar Dewantara',
     lantai: 'Lantai 2',
     ruang: 'Tangga Darurat Sayap Timur',
@@ -393,18 +412,18 @@ export const MOCK_LAPORAN: LaporanItem[] = [
   {
     id: 'LAP-2026-015',
     judul: 'AC Central Ruang Baca Utama Mati Total',
-    kategori: 'AC / Pendingin Ruangan',
-    gedung: 'Perpustakaan Pusat',
+    kategori: 'Elektrikal',
+    gedung: 'Gedung L FT UNJ',
     lantai: 'Lantai 2',
     ruang: 'Ruang Koleksi Skripsi & Referensi',
-    lokasi: 'Perpustakaan Pusat UNJ, Lt. 2',
+    lokasi: 'Lab Komputer & STI Gedung L FT, Lt. 2',
     deskripsi:
       'Suhu ruang membaca sangat pengap mencapai 31°C karena blower cassette tidak berputar.',
     pelaporNama: 'Rian Pratama',
     pelaporEmail: 'rian.pratama@unj.ac.id',
     pelaporTelepon: '081555667788',
-    teknisiNama: 'Budi Santoso (Teknisi BPU)',
-    status: 'Diproses',
+    teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
+    status: 'Dalam Perbaikan',
     prioritas: 'Tinggi',
     tanggal: '2026-10-24',
     catatanTeknisi: 'Sedang dilakukan pengecekan modul PCB outdoor dan pengisian oli kompresor.'
@@ -412,13 +431,13 @@ export const MOCK_LAPORAN: LaporanItem[] = [
   {
     id: 'LAP-2026-016',
     judul: 'Keran Sensor Otomatis Toilet Difabel Rusak',
-    kategori: 'Aksesibilitas / Difabel',
-    gedung: 'Gedung Rektorat',
+    kategori: 'Bangunan & Fasilitas Kelas',
+    gedung: 'Gedung L FT UNJ',
     lantai: 'Lantai 1',
     ruang: 'Toilet Akses Khusus Difabel Lt. 1',
-    lokasi: 'Gedung Rektorat, Toilet Difabel Lt. 1',
+    lokasi: 'Gedung L FT UNJ, Toilet Difabel Lt. 1',
     deskripsi: 'Sensor infra merah tidak mendeteksi tangan sehingga air tidak keluar otomatis.',
-    pelaporNama: 'Staff Rektorat',
+    pelaporNama: 'Staff Subbagian Umum FT UNJ',
     pelaporEmail: 'kepegawaian@unj.ac.id',
     pelaporTelepon: '081288776655',
     teknisiNama: 'Hendra Saputra',
@@ -437,11 +456,11 @@ export const MOCK_LAPORAN: LaporanItem[] = [
   {
     id: 'LAP-2026-017',
     judul: 'APAR CO2 Koridor Lab Komputer Melewati Masa Uji',
-    kategori: 'Kebakaran / APAR',
-    gedung: 'Gedung Sertifikasi Guru',
+    kategori: 'Dampak Lingkungan',
+    gedung: 'Lab & Bengkel Teknik Elektro & Mesin FT',
     lantai: 'Lantai 3',
     ruang: 'Koridor Depan Lab Jaringan',
-    lokasi: 'Gedung Sertifikasi Guru, Koridor Lt. 3',
+    lokasi: 'Bengkel Teknik Elektro & Mesin FT, Koridor Lt. 1',
     deskripsi:
       'Tabung APAR jarum penunjuk tekanan berada di zona merah (kurang tekanan) dan segel sobek.',
     pelaporNama: 'Dewi Lestari',
@@ -455,18 +474,18 @@ export const MOCK_LAPORAN: LaporanItem[] = [
   {
     id: 'LAP-2026-018',
     judul: 'Saklar Panel Daya Bengkel Elektronika Hangus',
-    kategori: 'Listrik',
-    gedung: 'Gedung L (Lab & Bengkel FT)',
+    kategori: 'Elektrikal',
+    gedung: 'Lab & Bengkel Teknik Elektro & Mesin FT',
     lantai: 'Lantai 1',
     ruang: 'Panel Box Lab Elektronika FT',
-    lokasi: 'Gedung L (Lab & Bengkel FT), Ruang Praktikum Lt. 1',
+    lokasi: 'Lab & Bengkel Teknik Elektro & Mesin FT, Ruang Praktikum Lt. 1',
     deskripsi:
       'Terjadi lonjakan arus saat menghidupkan beban praktikum sehingga saklar handle meleleh.',
     pelaporNama: 'Pengelola Laboratorium FT',
     pelaporEmail: 'lab.ft@unj.ac.id',
     pelaporTelepon: '081344556677',
-    teknisiNama: 'Budi Santoso (Teknisi BPU)',
-    status: 'Diproses',
+    teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
+    status: 'Dalam Perbaikan',
     prioritas: 'Darurat',
     tanggal: '2026-10-24',
     catatanTeknisi:
@@ -475,13 +494,13 @@ export const MOCK_LAPORAN: LaporanItem[] = [
   {
     id: 'LAP-2026-019',
     judul: 'Kamera CCTV Gerbang Barat Hilang Sinyal',
-    kategori: 'CCTV / Keamanan',
-    gedung: 'Gedung Student Center',
+    kategori: 'Elektrikal',
+    gedung: 'Musholla & Area Parkir FT UNJ',
     lantai: 'Lantai 1',
     ruang: 'Pos Keamanan Gerbang Barat',
-    lokasi: 'Gedung Student Center, Pos Barat',
+    lokasi: 'Musholla & Area Parkir FT UNJ, Pos Barat',
     deskripsi: 'Tampilan kamera 04 blank hitam pada monitor NVR pos jaga kampus.',
-    pelaporNama: 'Koordinator Keamanan BPU',
+    pelaporNama: 'Koordinator Keamanan Sarpras FT UNJ',
     pelaporEmail: 'keamanan.pusat@unj.ac.id',
     pelaporTelepon: '081277889900',
     teknisiNama: '',
@@ -492,17 +511,17 @@ export const MOCK_LAPORAN: LaporanItem[] = [
   {
     id: 'LAP-2026-020',
     judul: 'Papan Penunjuk Arah Ruang Kelas Patah',
-    kategori: 'Papan Informasi / Signage',
-    gedung: 'Masjid Nurul Irfan',
+    kategori: 'Bangunan & Fasilitas Kelas',
+    gedung: 'Musholla & Area Parkir FT UNJ',
     lantai: 'Lantai 1',
     ruang: 'Pelataran Plaza Depan',
-    lokasi: 'Masjid Nurul Irfan, Plaza Barat',
+    lokasi: 'Musholla & Area Parkir FT UNJ, Plaza Depan',
     deskripsi:
       'Tiang akrilik penunjuk arah aula dan tempat wudhu miring dan patah pada alas beton.',
     pelaporNama: 'Pengurus BEM UNJ',
     pelaporEmail: 'bem.unj@mhs.unj.ac.id',
     pelaporTelepon: '081233445566',
-    teknisiNama: 'Tim Mebel BPU',
+    teknisiNama: 'Tim Sarpras FT UNJ',
     status: 'Selesai',
     prioritas: 'Rendah',
     tanggal: '2026-10-17',
@@ -523,9 +542,9 @@ export const DATA_PROFIL = {
     telepon: '081299990001',
     nip: '197001011995011001',
     role: 'Super Administrator Sarpras FT UNJ',
-    unit: 'Biro Pengelolaan Umum & Sarana Prasarana FT UNJ',
+    unit: 'Subbagian Umum & Sarana Prasarana FT UNJ',
     initials: 'SA',
-    fakultas: 'Fakultas Teknik (FT) / BPU UNJ',
+    fakultas: 'Fakultas Teknik (FT) / Subbagian Umum & Sarana Prasarana FT UNJ',
     prodi: 'Pusat Kendali Operasional Sarpras FT UNJ',
     angkatan: 'Admin Sistem KALIBRA',
     statusAkun: 'SuperAdmin Aktif / Terverifikasi SIMPEG',
@@ -534,8 +553,8 @@ export const DATA_PROFIL = {
     semester: 'Operasional 2025/2026',
     kampus: 'Kampus A UNJ, Rawamangun',
     dosenPA: '-',
-    lokasiRutin: 'Gedung Dewi Sartika Lt. 1, Sekretariat BPU FT UNJ',
-    statusRegistrasi: 'ASN / Administrator Utama BPU',
+    lokasiRutin: 'Gedung Dewi Sartika Lt. 1, Sekretariat Subbagian Umum & Sarpras FT UNJ',
+    statusRegistrasi: 'ASN / Administrator Utama Sarpras FT UNJ',
     berlakuHingga: 'Aktif Permanen'
   },
   pimpinan: {
@@ -544,9 +563,9 @@ export const DATA_PROFIL = {
     telepon: '081122334455',
     nip: '196805121993031002',
     role: 'Kepala Biro Pengelolaan Umum',
-    unit: 'Biro Pengelolaan Umum & Sarana Prasarana UNJ',
+    unit: 'Subbagian Umum & Sarana Prasarana FT UNJ',
     initials: 'HG',
-    fakultas: 'Biro Pengelolaan Umum (BPU)',
+    fakultas: 'Subbagian Umum & Sarana Prasarana FT UNJ',
     prodi: 'Manajemen Fasilitas & Aset Kampus',
     angkatan: 'PNS 1993',
     statusAkun: 'Pegawai Aktif / Terverifikasi SIMPEG',
@@ -555,7 +574,7 @@ export const DATA_PROFIL = {
     semester: 'Masa Jabatan 2022 - 2026',
     kampus: 'Kampus A UNJ, Rawamangun',
     dosenPA: '-',
-    lokasiRutin: 'Gedung Rektorat Lt. 3, Ruang Kepala Biro BPU',
+    lokasiRutin: 'Gedung Rektorat Lt. 3, Ruang Kepala Subbagian Umum & Sarpras FT UNJ',
     statusRegistrasi: 'Pegawai Negeri Sipil (PNS)',
     berlakuHingga: 'Pensiun 2038'
   },
@@ -585,20 +604,20 @@ export const DATA_PROFIL = {
     email: 'budi.teknisi@unj.ac.id',
     telepon: '081987654321',
     nip: '198504152010121003',
-    role: 'Teknisi Lapangan BPU',
+    role: 'Teknisi Lapangan Sarpras FT UNJ',
     unit: 'Unit Pemeliharaan Sarpras Gedung & Mekanikal UNJ',
     initials: 'BS',
-    fakultas: 'Biro Pengelolaan Umum (BPU)',
+    fakultas: 'Subbagian Umum & Sarana Prasarana FT UNJ',
     prodi: 'Mekanikal & Kelistrikan Gedung Kampus',
-    angkatan: 'Tenaga Teknis BPU',
+    angkatan: 'Tenaga Teknis Sarpras FT UNJ',
     statusAkun: 'Teknisi Aktif / Terverifikasi SIMPEG',
     bergabungSejak: '15 April 2010',
     jenjang: 'Tenaga Fungsional Teknis',
     semester: 'Divisi Kelistrikan & AC',
-    kampus: 'Kampus A UNJ, Workshop BPU Lt. 1',
+    kampus: 'Kampus A UNJ, Workshop Sarpras FT UNJ Lt. 1',
     dosenPA: '-',
-    lokasiRutin: 'Workshop BPU & Gedung Rawamangun',
-    statusRegistrasi: 'ASN / Pegawai Tetap BPU',
+    lokasiRutin: 'Workshop Sarpras FT UNJ & Gedung Rawamangun',
+    statusRegistrasi: 'ASN / Pegawai Tetap Sarpras FT UNJ',
     berlakuHingga: 'Pensiun 2045'
   }
 };

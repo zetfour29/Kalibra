@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
 import {
   Dialog,
   DialogContent,
@@ -35,15 +36,19 @@ export default function ReportDetailDialog({
   isPimpinan,
   onUpdateStatus
 }: ReportDetailDialogProps) {
-  const [selectedStatus, setSelectedStatus] = React.useState<StatusLaporan>('Diproses');
-  const [catatanPimpinan, setCatatanPimpinan] = React.useState('');
+  const [selectedStatus, setSelectedStatus] = React.useState<StatusLaporan>(
+    report?.status ?? 'Diproses'
+  );
+  const [catatanPimpinan, setCatatanPimpinan] = React.useState(report?.catatanPimpinan || '');
+  const [prevReport, setPrevReport] = React.useState(report);
 
-  React.useEffect(() => {
+  if (report !== prevReport) {
+    setPrevReport(report);
     if (report) {
       setSelectedStatus(report.status);
       setCatatanPimpinan(report.catatanPimpinan || '');
     }
-  }, [report]);
+  }
 
   if (!report) return null;
 
@@ -63,8 +68,8 @@ export default function ReportDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='sm:max-w-xl max-h-[88vh] overflow-y-auto'>
-        <DialogHeader className='text-left space-y-1.5'>
+      <DialogContent className='sm:max-w-2xl max-h-[90vh] overflow-y-auto p-6'>
+        <DialogHeader className='text-left space-y-1.5 pb-2 border-b'>
           <div className='flex items-center gap-2 flex-wrap'>
             <span className='font-mono text-xs font-semibold text-muted-foreground'>
               {report.id}
@@ -87,8 +92,8 @@ export default function ReportDetailDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className='space-y-4 py-2 text-sm'>
-          <div className='rounded-lg border bg-muted/30 p-3 space-y-1.5'>
+        <div className='space-y-4 py-3 text-sm'>
+          <div className='rounded-lg border bg-muted/30 p-3.5 space-y-1.5'>
             <span className='text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
               Deskripsi Masalah
             </span>
@@ -98,28 +103,83 @@ export default function ReportDetailDialog({
           </div>
 
           <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs'>
-            <div className='rounded-md border p-2.5 space-y-1'>
+            <div className='rounded-md border p-3 space-y-1'>
               <span className='text-muted-foreground block font-medium'>Lokasi & Ruang</span>
               <p className='font-semibold text-foreground'>{report.gedung} {report.lantai ? `(${report.lantai})` : ''}</p>
               <p className='text-muted-foreground'>{report.ruang}</p>
             </div>
-            <div className='rounded-md border p-2.5 space-y-1'>
+            <div className='rounded-md border p-3 space-y-1'>
               <span className='text-muted-foreground block font-medium'>Pelapor</span>
               <p className='font-semibold text-foreground'>{report.pelaporNama}</p>
               <p className='text-muted-foreground'>{report.pelaporEmail}</p>
             </div>
           </div>
 
-          <div className='rounded-md border p-2.5 text-xs space-y-1'>
+          <div className='rounded-md border p-3 text-xs space-y-1.5'>
             <span className='text-muted-foreground block font-medium'>Teknisi Ditugaskan</span>
             <p className='font-semibold text-foreground'>{report.teknisiNama || 'Belum ditugaskan'}</p>
             {report.catatanTeknisi && (
-              <div className='mt-2 rounded bg-muted/60 p-2 text-xs'>
+              <div className='mt-2 rounded-lg bg-muted/60 p-2.5 text-xs'>
                 <span className='font-semibold block mb-0.5 text-foreground'>Catatan Pengerjaan Teknisi:</span>
                 <span className='text-muted-foreground'>{report.catatanTeknisi}</span>
               </div>
             )}
           </div>
+
+          {/* Dokumentasi Foto Lapangan (Pelapor / Teknisi) */}
+          {(report.fotoUrl || report.fotoPengerjaanUrl) && (
+            <div className='rounded-xl border bg-muted/20 p-3.5 space-y-2.5'>
+              <div className='flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
+                <Icons.media className='size-3.5 text-primary' />
+                <span>Dokumentasi Foto Lapangan</span>
+              </div>
+              <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
+                {report.fotoUrl && (
+                  <div className='space-y-1.5'>
+                    <div className='flex items-center justify-between text-[11px]'>
+                      <span className='font-medium text-muted-foreground'>Foto Kendala (Pelapor)</span>
+                      <Badge variant='outline' className='text-[10px] font-normal py-0'>
+                        Kondisi Awal
+                      </Badge>
+                    </div>
+                    <div className='relative aspect-video rounded-lg overflow-hidden border bg-background shadow-xs'>
+                      <Image
+                        src={report.fotoUrl}
+                        alt='Foto Kendala Pelapor'
+                        fill
+                        unoptimized
+                        className='object-cover'
+                      />
+                    </div>
+                  </div>
+                )}
+                {report.fotoPengerjaanUrl && (
+                  <div className='space-y-1.5'>
+                    <div className='flex items-center justify-between text-[11px]'>
+                      <span className='font-semibold text-emerald-600 dark:text-emerald-400'>
+                        Bukti Perbaikan (Teknisi)
+                      </span>
+                      <Badge
+                        variant='outline'
+                        className='text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 py-0'
+                      >
+                        Terverifikasi
+                      </Badge>
+                    </div>
+                    <div className='relative aspect-video rounded-lg overflow-hidden border border-emerald-500/30 bg-background shadow-xs'>
+                      <Image
+                        src={report.fotoPengerjaanUrl}
+                        alt='Bukti Pengerjaan Teknisi'
+                        fill
+                        unoptimized
+                        className='object-cover'
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Catatan Pimpinan (jika sudah ada sebelumnya) */}
           {report.catatanPimpinan && !isPimpinan && (
@@ -173,19 +233,9 @@ export default function ReportDetailDialog({
               {/* Status Decision Buttons */}
               <div className='space-y-1.5'>
                 <Label className='text-xs font-medium text-foreground'>
-                  Tetapkan Status Laporan:
+                  Tetapkan Keputusan Pimpinan:
                 </Label>
-                <div className='grid grid-cols-3 gap-2'>
-                  <Button
-                    type='button'
-                    size='sm'
-                    variant={selectedStatus === 'Diproses' ? 'default' : 'outline'}
-                    className='h-8.5 text-xs font-medium justify-center'
-                    onClick={() => setSelectedStatus('Diproses')}
-                  >
-                    <Icons.clock className='mr-1.5 size-3.5' />
-                    Diproses
-                  </Button>
+                <div className='grid grid-cols-1 sm:grid-cols-3 gap-2'>
                   <Button
                     type='button'
                     size='sm'
@@ -194,7 +244,17 @@ export default function ReportDetailDialog({
                     onClick={() => setSelectedStatus('Selesai')}
                   >
                     <Icons.check className='mr-1.5 size-3.5' />
-                    Selesai
+                    Setujui (ACC → Selesai)
+                  </Button>
+                  <Button
+                    type='button'
+                    size='sm'
+                    variant={selectedStatus === 'Dalam Perbaikan' ? 'default' : 'outline'}
+                    className='h-8.5 text-xs font-medium justify-center'
+                    onClick={() => setSelectedStatus('Dalam Perbaikan')}
+                  >
+                    <Icons.refresh className='mr-1.5 size-3.5' />
+                    Revisi (Dalam Perbaikan)
                   </Button>
                   <Button
                     type='button'
@@ -232,7 +292,7 @@ export default function ReportDetailDialog({
                       ? 'Tuliskan alasan penolakan laporan ini secara jelas...'
                       : selectedStatus === 'Selesai'
                       ? 'Catatan verifikasi penyelesaian atau evaluasi sarpras...'
-                      : 'Instruksi / arahan khusus bagi teknisi BPU...'
+                      : 'Instruksi / arahan khusus bagi teknisi Sarpras FT UNJ...'
                   }
                   value={catatanPimpinan}
                   onChange={(e) => setCatatanPimpinan(e.target.value)}

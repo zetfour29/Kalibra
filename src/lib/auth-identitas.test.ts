@@ -9,7 +9,8 @@ import {
 import { validasiNamaLengkap } from './validasi-nama';
 import { validasiEmailCivitasUnj, buatSaranEmailMahasiswa } from './validasi-email-unj';
 import { samarkanNama, namaUntukPopup } from './nama-tampil';
-import { GET, resetCekIdentitasRateLimit } from '@/app/api/auth/cek-identitas/route';
+import { GET } from '@/app/api/auth/cek-identitas/route';
+import { resetCekIdentitasRateLimit } from '@/lib/auth/cek-identitas-limiter';
 import { POST as registerHandler } from '@/app/api/auth/register/route';
 import { POST as sendRegisterOtpHandler } from '@/app/api/auth/register/send-otp/route';
 import { POST as resetPasswordHandler } from '@/app/api/auth/reset-password/route';

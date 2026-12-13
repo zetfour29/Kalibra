@@ -28,7 +28,10 @@ export default function BuatLaporanPage() {
   const [loading, setLoading] = React.useState(false);
 
   const [judul, setJudul] = React.useState('');
-  const [kategori, setKategori] = React.useState<KategoriLaporan>('Listrik');
+  const [kategori, setKategori] = React.useState<KategoriLaporan>('Elektrikal');
+  const [prioritas, setPrioritas] = React.useState<
+    '' | 'Darurat' | 'Tinggi' | 'Sedang' | 'Rendah'
+  >('');
   const [gedung, setGedung] = React.useState<GedungKampus>('Dewi Sartika');
   const [ruang, setRuang] = React.useState('');
   const [lantai, setLantai] = React.useState('');
@@ -72,8 +75,8 @@ export default function BuatLaporanPage() {
     const cleanRuang = sanitizeInput(ruang);
     const cleanDeskripsi = sanitizeInput(deskripsi);
 
-    if (!cleanJudul.trim() || !cleanRuang.trim() || !cleanDeskripsi.trim()) {
-      toast.error('Harap lengkapi judul, ruangan, dan deskripsi kerusakan.');
+    if (!cleanJudul.trim() || !cleanRuang.trim() || !cleanDeskripsi.trim() || !prioritas) {
+      toast.error('Harap lengkapi judul, tingkat urgensi, ruangan, dan deskripsi kerusakan.');
       return;
     }
 
@@ -81,7 +84,9 @@ export default function BuatLaporanPage() {
 
     setTimeout(() => {
       setLoading(false);
-      toast.success('Laporan berhasil dikirim! Tim teknisi BPU akan segera menindaklanjuti.');
+      toast.success(
+        'Laporan berhasil dikirim! Tim teknisi Sarpras FT UNJ akan segera menindaklanjuti.'
+      );
       router.push('/pelapor/riwayat');
     }, 800);
   };
@@ -94,7 +99,8 @@ export default function BuatLaporanPage() {
           <div>
             <h2 className='text-2xl font-bold tracking-tight'>Buat Laporan Kerusakan</h2>
             <p className='text-muted-foreground text-sm'>
-              Sampaikan laporan kendala atau kerusakan fasilitas kampus UNJ kepada tim teknisi BPU.
+              Sampaikan laporan kendala atau kerusakan fasilitas kampus FT UNJ kepada tim teknisi
+              Subbagian Umum &amp; Sarana Prasarana FT UNJ.
             </p>
           </div>
           <Badge variant='outline' className='w-fit text-xs gap-1.5'>
@@ -143,27 +149,83 @@ export default function BuatLaporanPage() {
                       />
                     </div>
 
-                    <div className='space-y-1.5'>
-                      <Label htmlFor='kategori'>
-                        Kategori Kerusakan <span className='text-destructive'>*</span>
-                      </Label>
-                      <NativeSelect
-                        id='kategori'
-                        className='w-full'
-                        value={kategori}
-                        onChange={(e) => setKategori(e.target.value as KategoriLaporan)}
-                        disabled={loading}
-                      >
-                        {DAFTAR_KATEGORI.map((kat) => (
-                          <NativeSelectOption key={kat} value={kat}>
-                            {kat}
+                    <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
+                      <div className='space-y-1.5'>
+                        <Label htmlFor='kategori'>
+                          Kategori Kerusakan <span className='text-destructive'>*</span>
+                        </Label>
+                        <NativeSelect
+                          id='kategori'
+                          className='w-full'
+                          value={kategori}
+                          onChange={(e) => setKategori(e.target.value as KategoriLaporan)}
+                          disabled={loading}
+                          required
+                        >
+                          {DAFTAR_KATEGORI.map((kat) => (
+                            <NativeSelectOption key={kat} value={kat}>
+                              {kat}
+                            </NativeSelectOption>
+                          ))}
+                        </NativeSelect>
+                      </div>
+
+                      <div className='space-y-1.5'>
+                        <Label htmlFor='prioritas'>
+                          Tingkat Urgensi <span className='text-destructive'>*</span>
+                        </Label>
+                        <NativeSelect
+                          id='prioritas'
+                          className='w-full'
+                          value={prioritas}
+                          onChange={(e) =>
+                            setPrioritas(
+                              e.target.value as '' | 'Darurat' | 'Tinggi' | 'Sedang' | 'Rendah'
+                            )
+                          }
+                          disabled={loading}
+                          required
+                        >
+                          <NativeSelectOption value=''>Pilih Tingkat Urgensi...</NativeSelectOption>
+                          <NativeSelectOption value='Darurat'>
+                            Darurat — Membahayakan keselamatan (Target &lt; 2–4 jam)
                           </NativeSelectOption>
-                        ))}
-                      </NativeSelect>
-                      <p className='text-[11px] text-muted-foreground'>
-                        Skala prioritas / tingkat urgensi akan divalidasi dan ditetapkan oleh
-                        SuperAdmin BPU setelah laporan diterima.
+                          <NativeSelectOption value='Tinggi'>
+                            Tinggi — Menghambat perkuliahan (Target 1×24 jam)
+                          </NativeSelectOption>
+                          <NativeSelectOption value='Sedang'>
+                            Sedang — Mengganggu kenyamanan (Target 2–3 hari kerja)
+                          </NativeSelectOption>
+                          <NativeSelectOption value='Rendah'>
+                            Rendah — Mengganggu estetika (Target 7–14 hari kerja)
+                          </NativeSelectOption>
+                        </NativeSelect>
+                      </div>
+                    </div>
+
+                    <div className='rounded-lg border bg-muted/30 p-3 space-y-1.5 text-[11px] text-muted-foreground'>
+                      <p className='font-semibold text-foreground flex items-center gap-1.5'>
+                        <Icons.clock className='size-3.5 text-primary' />
+                        Panduan Tingkat Urgensi &amp; Target Penanganan
                       </p>
+                      <ul className='grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 leading-relaxed'>
+                        <li>
+                          <strong className='text-foreground'>• Darurat</strong> — Membahayakan
+                          keselamatan (Target &lt; 2–4 jam)
+                        </li>
+                        <li>
+                          <strong className='text-foreground'>• Tinggi</strong> — Menghambat
+                          aktivitas perkuliahan (Target 1×24 jam)
+                        </li>
+                        <li>
+                          <strong className='text-foreground'>• Sedang</strong> — Mengganggu
+                          kenyamanan selama perkuliahan (Target 2–3 hari kerja)
+                        </li>
+                        <li>
+                          <strong className='text-foreground'>• Rendah</strong> — Mengganggu
+                          estetika (Target 7–14 hari kerja)
+                        </li>
+                      </ul>
                     </div>
                   </div>
 
@@ -273,7 +335,7 @@ export default function BuatLaporanPage() {
                         <Input
                           id='foto'
                           type='file'
-                          accept='image/*'
+                          accept='image/jpeg,image/png,image/webp'
                           className='hidden'
                           onChange={handleFileChange}
                           disabled={loading}
@@ -303,7 +365,7 @@ export default function BuatLaporanPage() {
                                 Klik untuk memilih foto pendukung
                               </span>
                               <span className='text-[11px] text-muted-foreground'>
-                                Format JPG, PNG — Maksimal 5MB per file
+                                Format foto JPG, PNG, atau WebP — Maksimal 5MB per file
                               </span>
                             </>
                           )}
@@ -407,12 +469,12 @@ export default function BuatLaporanPage() {
               </CardContent>
             </Card>
 
-            {/* Alur Verifikasi & Prioritas BPU */}
+            {/* Alur Verifikasi & Prioritas Sarpras FT UNJ */}
             <Card>
               <CardHeader className='pb-3'>
                 <CardTitle className='text-sm font-semibold flex items-center gap-2'>
                   <Icons.shieldCheck className='size-4 text-primary' />
-                  Verifikasi &amp; Prioritas BPU
+                  Verifikasi &amp; Prioritas Sarpras FT UNJ
                 </CardTitle>
               </CardHeader>
               <CardContent className='space-y-2.5 text-xs text-muted-foreground leading-relaxed'>
@@ -421,9 +483,12 @@ export default function BuatLaporanPage() {
                   <strong className='text-foreground'>Menunggu Verifikasi</strong>.
                 </p>
                 <p>
-                  Tim <strong className='text-foreground'>SuperAdmin BPU FT UNJ</strong> akan
-                  menilai dampak kerusakan di lokasi, menetapkan tingkat urgensi final (Rendah,
-                  Sedang, Tinggi, atau Darurat), serta menugaskan teknisi spesialis yang sesuai.
+                  Tim{' '}
+                  <strong className='text-foreground'>
+                    SuperAdmin Subbagian Umum &amp; Sarana Prasarana FT UNJ
+                  </strong>{' '}
+                  akan memvalidasi tingkat urgensi yang Anda ajukan serta menugaskan teknisi yang
+                  sesuai.
                 </p>
               </CardContent>
             </Card>

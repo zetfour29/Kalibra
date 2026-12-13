@@ -22,12 +22,17 @@ function UrgensiSelectorCell({ item }: { item: Product }) {
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const nextVal = e.target.value as UrgensiLaporan;
     setUrgensi(nextVal);
-    item.prioritas = nextVal;
+    Object.assign(item, { prioritas: nextVal });
     toast.success(`Tingkat urgensi "${item.name}" ditetapkan ke ${nextVal} oleh SuperAdmin.`);
   };
 
   return (
-    <div className='min-w-[126px]' onClick={(e) => e.stopPropagation()}>
+    <div
+      className='min-w-[126px]'
+      role='presentation'
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
       <NativeSelect
         value={urgensi}
         onChange={handleChange}

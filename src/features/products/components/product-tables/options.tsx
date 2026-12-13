@@ -1,10 +1,6 @@
 export const CATEGORY_OPTIONS = [
-  { value: 'Electronics', label: 'Electronics' },
-  { value: 'Furniture', label: 'Furniture' },
-  { value: 'Clothing', label: 'Clothing' },
-  { value: 'Toys', label: 'Toys' },
-  { value: 'Groceries', label: 'Groceries' },
-  { value: 'Books', label: 'Books' },
-  { value: 'Jewelry', label: 'Jewelry' },
-  { value: 'Beauty Products', label: 'Beauty Products' }
+  { value: 'Elektrikal', label: 'Elektrikal' },
+  { value: 'Plumbing / Sanitasi', label: 'Plumbing / Sanitasi' },
+  { value: 'Bangunan & Fasilitas Kelas', label: 'Bangunan & Fasilitas Kelas' },
+  { value: 'Dampak Lingkungan', label: 'Dampak Lingkungan' }
 ];

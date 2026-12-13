@@ -65,7 +65,7 @@ export default function PelaporFeedbackPage() {
           reportJudul: r.judul,
           kategori: r.kategori,
           lokasi: r.lokasi,
-          teknisiNama: r.teknisiNama || 'Tim Teknisi BPU',
+          teknisiNama: r.teknisiNama || 'Tim Teknisi Sarpras FT UNJ',
           rating: r.feedback.rating,
           komentar: r.feedback.komentar,
           tanggal: r.feedback.tanggal,
@@ -122,10 +122,10 @@ export default function PelaporFeedbackPage() {
       const today = new Date().toISOString().split('T')[0];
       const targetJudul = selectedReport
         ? selectedReport.judul
-        : 'Feedback Umum Pelayanan Fasilitas BPU';
+        : 'Feedback Umum Pelayanan Fasilitas Sarpras FT UNJ';
       const targetKategori = selectedReport ? selectedReport.kategori : 'Umum';
       const targetLokasi = selectedReport ? selectedReport.lokasi : 'Kampus UNJ';
-      const targetTeknisi = selectedReport?.teknisiNama || 'Biro Pengelolaan Umum UNJ';
+      const targetTeknisi = selectedReport?.teknisiNama || 'Subbagian Umum & Sarana Prasarana FT UNJ UNJ';
 
       // Update feedbacks state
       setFeedbacks((prev) => {
@@ -185,7 +185,7 @@ export default function PelaporFeedbackPage() {
           <div>
             <h2 className='text-2xl font-bold tracking-tight'>Feedback & Penilaian Layanan</h2>
             <p className='text-muted-foreground text-sm'>
-              Evaluasi kepuasan hasil penanganan fasilitas kampus oleh teknisi BPU UNJ.
+              Evaluasi kepuasan hasil penanganan fasilitas kampus oleh teknisi Subbagian Umum & Sarana Prasarana FT UNJ.
             </p>
           </div>
           <div className='flex items-center gap-2'>
@@ -236,7 +236,7 @@ export default function PelaporFeedbackPage() {
                 </span>
               </div>
               <p className='text-[11px] text-muted-foreground/80 mt-1 leading-snug'>
-                Fasilitas kampus yang telah tuntas diperbaiki teknisi BPU.
+                Fasilitas kampus yang telah tuntas diperbaiki teknisi Sarpras FT UNJ.
               </p>
             </div>
           </div>
@@ -345,7 +345,7 @@ export default function PelaporFeedbackPage() {
                 </span>
               </div>
               <p className='text-[11px] text-muted-foreground/80 mt-2 leading-snug'>
-                Evaluasi kumulatif kualitas hasil pekerjaan teknisi BPU di lokasi.
+                Evaluasi kumulatif kualitas hasil pekerjaan teknisi Sarpras FT UNJ di lokasi.
               </p>
             </div>
           </div>
@@ -430,7 +430,7 @@ export default function PelaporFeedbackPage() {
                             <div className='flex items-center justify-between'>
                               <span className='font-semibold text-primary'>Feedback Umum</span>
                               <Badge variant='outline' className='text-[10px]'>
-                                Fasilitas BPU
+                                Fasilitas Sarpras FT UNJ
                               </Badge>
                             </div>
                             <p className='font-medium text-foreground'>Saran Umum Kampus UNJ</p>
@@ -582,7 +582,7 @@ export default function PelaporFeedbackPage() {
                       </div>
                     ) : (
                       <p className='text-muted-foreground'>
-                        Anda memilih feedback umum. Ulasan ini akan ditujukan langsung ke Biro Pengelolaan Umum UNJ secara menyeluruh.
+                        Anda memilih feedback umum. Ulasan ini akan ditujukan langsung ke Subbagian Umum & Sarana Prasarana FT UNJ UNJ secara menyeluruh.
                       </p>
                     )}
                   </CardContent>
@@ -597,7 +597,7 @@ export default function PelaporFeedbackPage() {
                   </CardHeader>
                   <CardContent className='text-xs text-muted-foreground space-y-2 leading-relaxed'>
                     <p>
-                      Setiap masukan dari sivitas kampus dievaluasi secara berkala oleh pimpinan BPU untuk menilai performa teknisi, mempercepat waktu tanggap (*SLA*), serta memprioritaskan peremajaan fasilitas gedung yang sering terkendala.
+                      Setiap masukan dari sivitas kampus dievaluasi secara berkala oleh pimpinan Sarpras FT UNJ untuk menilai performa teknisi, mempercepat waktu tanggap (*SLA*), serta memprioritaskan peremajaan fasilitas gedung yang sering terkendala.
                     </p>
                   </CardContent>
                 </Card>

@@ -18,7 +18,7 @@ const CATEGORY_FILTERS = [
   { label: 'Mahasiswa (Pelapor)', roleValue: 'Pelapor (Mahasiswa)', icon: Icons.user },
   { label: 'Dosen & Staf', roleValue: 'Pelapor (Dosen/Staf)', icon: Icons.briefcase },
   { label: 'Tim Teknisi', roleValue: 'Teknisi Listrik,Teknisi HVAC / AC,Teknisi Sarpras & Sipil', icon: Icons.tools },
-  { label: 'Pimpinan BPU', roleValue: 'Pimpinan BPU', icon: Icons.crown }
+  { label: 'Pimpinan Sarpras FT UNJ', roleValue: 'Pimpinan Sarpras FT UNJ', icon: Icons.crown }
 ];
 
 export function UsersTable() {

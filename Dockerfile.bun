@@ -32,6 +32,7 @@ ARG NEXT_PUBLIC_SENTRY_DISABLED=true
 
 ENV BUILD_STANDALONE=true
 
+RUN bunx prisma generate
 RUN bun run build
 
 # ============================================

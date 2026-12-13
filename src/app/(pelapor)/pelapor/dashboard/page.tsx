@@ -124,7 +124,7 @@ export default function PelaporDashboardPage() {
               </CardAction>
             </CardHeader>
             <CardFooter className='text-xs text-muted-foreground'>
-              Teknisi BPU sedang menangani di lokasi
+              Teknisi Sarpras FT UNJ sedang menangani di lokasi
             </CardFooter>
           </Card>
 
@@ -172,7 +172,7 @@ export default function PelaporDashboardPage() {
                   <TableHead>Kategori</TableHead>
                   <TableHead>Lokasi</TableHead>
                   <TableHead>Tanggal</TableHead>
-                  <TableHead className='text-right'>Status</TableHead>
+                  <TableHead className='w-[172px] text-center'>Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -199,7 +199,7 @@ export default function PelaporDashboardPage() {
                     <TableCell className='text-xs text-muted-foreground whitespace-nowrap'>
                       {item.tanggal}
                     </TableCell>
-                    <TableCell className='text-right'>
+                    <TableCell className='text-center'>
                       {renderStatusBadge(item.status)}
                     </TableCell>
                   </TableRow>

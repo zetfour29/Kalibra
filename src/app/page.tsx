@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/features/role-common/components/status-badge';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 import {
@@ -50,10 +51,10 @@ const alurCivitas = [
   },
   {
     nomor: '02',
-    peran: 'Super Admin BPU',
+    peran: 'Super Admin Sarpras FT UNJ',
     judul: 'Verifikasi & Prioritas',
     deskripsi:
-      'Admin Biro Pengelolaan Umum memvalidasi keabsahan lokasi, tingkat urgensi, serta menerbitkan surat tugas penanganan.',
+      'Admin Subbagian Umum & Sarana Prasarana FT UNJ memvalidasi keabsahan lokasi, tingkat urgensi, serta menerbitkan surat tugas penanganan.',
     icon: 'badgeCheck' as const
   },
   {
@@ -104,7 +105,7 @@ const alurLangkah = [
     icon: 'badgeCheck' as const,
     judul: 'Verifikasi & Prioritas',
     deskripsi:
-      'Admin BPU memverifikasi kelengkapan laporan, keabsahan lokasi, dan menetapkan skala urgensi penanganan.'
+      'Admin Sarpras FT UNJ memverifikasi kelengkapan laporan, keabsahan lokasi, dan menetapkan skala urgensi penanganan.'
   },
   {
     nomorFormatted: '05',
@@ -136,7 +137,7 @@ const alurLangkah = [
     icon: 'chat' as const,
     judul: 'Konfirmasi & Umpan Balik',
     deskripsi:
-      'Pelapor melihat tiket ditutup dan dapat memberikan ulasan kepuasan terhadap hasil penanganan teknisi BPU.'
+      'Pelapor melihat tiket ditutup dan dapat memberikan ulasan kepuasan terhadap hasil penanganan teknisi Sarpras FT UNJ.'
   }
 ];
 
@@ -157,7 +158,7 @@ const kampusList = [
     nama: 'Fasilitas Penunjang Kampus A',
     badge: 'Kampus A Rawamangun',
     lokasi: 'Lingkungan Terpadu Kampus A UNJ',
-    unit: 'Gedung RA Kartini, Gedung Sertifikasi Guru, Gedung Rektorat, Perpustakaan Pusat, dan Masjid Nurul Irfan'
+    unit: 'Gedung L FT UNJ, Lab Komputer & STI, Bengkel Teknik Elektro & Mesin FT, serta Musholla & Area Parkir FT UNJ'
   }
 ];
 
@@ -180,12 +181,12 @@ const faqList = [
   {
     pertanyaan: 'Siapa yang menangani perbaikan sarana di lapangan?',
     jawaban:
-      'Setiap perbaikan ditangani langsung oleh regu teknisi resmi Biro Pengelolaan Umum (BPU) UNJ sesuai bidang spesialisasi (HVAC/AC, Kelistrikan, Audio Visual, Sanitasi, atau Perkayuan/Sipil).'
+      'Setiap perbaikan ditangani langsung oleh regu teknisi resmi Subbagian Umum & Sarana Prasarana FT UNJ sesuai bidang spesialisasi (HVAC/AC, Kelistrikan, Audio Visual, Sanitasi, atau Perkayuan/Sipil).'
   },
   {
-    pertanyaan: 'Kapan jam operasional layanan sekretariat BPU Sarpras?',
+    pertanyaan: 'Kapan jam operasional layanan sekretariat Sarpras FT UNJ Sarpras?',
     jawaban:
-      'Layanan administrasi dan sekretariat BPU beroperasi setiap hari kerja Senin sampai Jumat pukul 07.30 - 16.30 WIB di Gedung Dewi Sartika Lantai 1, Kampus A Rawamangun.'
+      'Layanan administrasi dan sekretariat Sarpras FT UNJ beroperasi setiap hari kerja Senin sampai Jumat pukul 07.30 - 16.30 WIB di Gedung Dewi Sartika Lantai 1, Kampus A Rawamangun.'
   }
 ];
 
@@ -268,7 +269,7 @@ export default function HomePage() {
               <span className='text-primary'>Fasilitas Kampus UNJ</span>
             </span>
           }
-          subtitle='Layanan terpadu civitas akademika Universitas Negeri Jakarta untuk melaporkan kendala sarana prasarana perkuliahan secara cepat, transparan, dan terkoordinasi langsung dengan Biro Pengelolaan Umum (BPU).'
+          subtitle='Layanan terpadu civitas akademika Universitas Negeri Jakarta untuk melaporkan kendala sarana prasarana perkuliahan secara cepat, transparan, dan terkoordinasi langsung dengan Subbagian Umum & Sarana Prasarana FT UNJ.'
           actions={[
             {
               text: 'Buat Laporan',
@@ -287,15 +288,15 @@ export default function HomePage() {
                     target?.scrollIntoView({ behavior: 'smooth' });
                   }}
                   className='inline-flex items-center gap-1.5 sm:gap-2.5 py-1 px-1.5 sm:px-2 rounded-full hover:bg-muted/50 transition-colors cursor-pointer shrink-0 group'
-                  title='42+ Teknisi BPU Siaga Lapangan'
-                  aria-label='42+ Teknisi BPU Siaga Lapangan'
+                  title='42+ Teknisi Sarpras FT UNJ Siaga Lapangan'
+                  aria-label='42+ Teknisi Sarpras FT UNJ Siaga Lapangan'
                 >
                   {/* Overlapping Avatar Stack (Matches Reference Image) */}
                   <div className='flex -space-x-1.5 sm:-space-x-2.5 items-center shrink-0'>
                     <div className='relative size-6 sm:size-8 rounded-full ring-2 ring-background overflow-hidden bg-[#e8e1ef] shadow-2xs transition-transform group-hover:-translate-y-0.5'>
                       <Image
                         src='/avatars/avatar-1-clean.png'
-                        alt='Teknisi BPU UNJ'
+                        alt='Teknisi Subbagian Umum & Sarana Prasarana FT UNJ'
                         width={32}
                         height={32}
                         className='size-full object-cover'
@@ -304,7 +305,7 @@ export default function HomePage() {
                     <div className='relative size-6 sm:size-8 rounded-full ring-2 ring-background overflow-hidden bg-[#e8e1ef] shadow-2xs transition-transform group-hover:-translate-y-0.5 delay-75'>
                       <Image
                         src='/avatars/avatar-2-clean.png'
-                        alt='Teknisi BPU UNJ'
+                        alt='Teknisi Subbagian Umum & Sarana Prasarana FT UNJ'
                         width={32}
                         height={32}
                         className='size-full object-cover'
@@ -313,7 +314,7 @@ export default function HomePage() {
                     <div className='relative size-6 sm:size-8 rounded-full ring-2 ring-background overflow-hidden bg-[#ede1d6] shadow-2xs transition-transform group-hover:-translate-y-0.5 delay-150'>
                       <Image
                         src='/avatars/avatar-3-clean.png'
-                        alt='Teknisi BPU UNJ'
+                        alt='Teknisi Subbagian Umum & Sarana Prasarana FT UNJ'
                         width={32}
                         height={32}
                         className='size-full object-cover'
@@ -385,8 +386,8 @@ export default function HomePage() {
                       />
                     </div>
                     <p className='text-[10px] sm:text-xs text-muted-foreground truncate'>
-                      <span className='sm:hidden'>Siaga BPU</span>
-                      <span className='hidden sm:inline'>Standar siaga BPU</span>
+                      <span className='sm:hidden'>Siaga Sarpras FT UNJ</span>
+                      <span className='hidden sm:inline'>Standar siaga Sarpras FT UNJ</span>
                     </p>
                   </div>
                 </div>
@@ -421,7 +422,7 @@ export default function HomePage() {
                     Lacak Status Tiket Penanganan
                   </span>
                   <span className='text-[10px] text-muted-foreground hidden sm:inline'>
-                    Real-time BPU Tracker
+                    Real-time Sarpras FT UNJ Tracker
                   </span>
                 </div>
 
@@ -485,7 +486,7 @@ export default function HomePage() {
                   Lacak Status Tiket Pemeliharaan
                 </DialogTitle>
                 <DialogDescription className='text-xs text-muted-foreground'>
-                  Masukkan nomor ID tiket laporan untuk memantau status perbaikan oleh teknisi BPU
+                  Masukkan nomor ID tiket laporan untuk memantau status perbaikan oleh teknisi Sarpras FT UNJ
                   UNJ.
                 </DialogDescription>
               </DialogHeader>
@@ -542,19 +543,7 @@ export default function HomePage() {
                         {searchedTicket.id}
                       </span>
                       <div className='flex items-center gap-2'>
-                        <Badge
-                          variant='outline'
-                          className={cn(
-                            'text-xs font-medium rounded-full',
-                            searchedTicket.status === 'Selesai' &&
-                              'bg-primary/15 text-primary border-primary/30',
-                            searchedTicket.status === 'Diproses' &&
-                              'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30',
-                            searchedTicket.status === 'Menunggu' && 'bg-muted text-muted-foreground'
-                          )}
-                        >
-                          {searchedTicket.status}
-                        </Badge>
+                        <StatusBadge status={searchedTicket.status} />
                         {searchedTicket.prioritas && (
                           <Badge
                             variant='outline'
@@ -582,7 +571,7 @@ export default function HomePage() {
                   {/* Progress Stepper */}
                   <div className='rounded-2xl border bg-muted/30 p-4 space-y-2.5'>
                     <span className='text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block'>
-                      Progres Penanganan BPU
+                      Progres Penanganan Sarpras FT UNJ
                     </span>
                     <div className='grid grid-cols-4 gap-2 text-center'>
                       {[
@@ -635,7 +624,7 @@ export default function HomePage() {
                     <div className='p-3 rounded-xl border bg-card space-y-0.5'>
                       <span className='text-[11px] text-muted-foreground'>Teknisi Bertugas</span>
                       <p className='font-semibold text-foreground'>
-                        {searchedTicket.teknisiNama || 'Regu Teknisi BPU'}
+                        {searchedTicket.teknisiNama || 'Regu Teknisi Sarpras FT UNJ'}
                       </p>
                     </div>
                     <div className='p-3 rounded-xl border bg-card space-y-0.5'>
@@ -690,7 +679,7 @@ export default function HomePage() {
           </DialogContent>
         </Dialog>
 
-        {/* 3. ALUR PENANGANAN SARPRAS (SOP Layanan BPU UNJ) */}
+        {/* 3. ALUR PENANGANAN SARPRAS (SOP Layanan Subbagian Umum & Sarana Prasarana FT UNJ) */}
         <section
           id='alur'
           className='relative overflow-hidden border-t bg-muted/20 py-16 md:py-24 scroll-mt-20'
@@ -708,7 +697,7 @@ export default function HomePage() {
             {/* Header Section */}
             <ScrollReveal direction='up' distance={20} className='text-left space-y-2 max-w-2xl'>
               <div className='text-xs font-semibold text-primary uppercase tracking-wider'>
-                SOP Layanan BPU UNJ
+                SOP Layanan Subbagian Umum & Sarana Prasarana FT UNJ
               </div>
               <h2 className='text-2xl sm:text-3xl font-bold tracking-tight text-foreground'>
                 Alur Penanganan Laporan Fasilitas
@@ -759,7 +748,7 @@ export default function HomePage() {
               })}
             </ScrollStagger>
 
-            {/* Expandable SOP Detail: 8 Langkah Penanganan Internal BPU */}
+            {/* Expandable SOP Detail: 8 Langkah Penanganan Internal Sarpras FT UNJ */}
             <ScrollReveal delay={0.15} distance={18}>
               <Accordion className='w-full'>
                 <AccordionItem
@@ -771,12 +760,12 @@ export default function HomePage() {
                       <div className='size-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0'>
                         <Icons.forms className='size-4' />
                       </div>
-                      <span>Lihat SOP Rinci 8 Langkah Penanganan Internal BPU UNJ</span>
+                      <span>Lihat SOP Rinci 8 Langkah Penanganan Internal Subbagian Umum & Sarana Prasarana FT UNJ</span>
                     </div>
                   </AccordionTrigger>
                   <AccordionContent className='pb-6 pt-2 space-y-6'>
                     <p className='text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-3xl'>
-                      Biro Pengelolaan Umum (BPU) UNJ menerapkan standard operating procedure 8
+                      Subbagian Umum & Sarana Prasarana FT UNJ menerapkan standard operating procedure 8
                       tahapan terpadu lintas-peran demi menjamin transparansi, ketepatan penugasan
                       teknisi, dan akuntabilitas pemeliharaan sarana kampus.
                     </p>
@@ -831,7 +820,7 @@ export default function HomePage() {
                 Wilayah Operasional Kampus A &amp; FT UNJ
               </h2>
               <p className='text-muted-foreground text-sm sm:text-base leading-relaxed'>
-                Regu teknisi BPU disiagakan terpusat di lingkungan Kampus A Rawamangun dan Fakultas
+                Regu teknisi Sarpras FT UNJ disiagakan terpusat di lingkungan Kampus A Rawamangun dan Fakultas
                 Teknik UNJ untuk menjamin respon cepat di setiap ruang kuliah, laboratorium, dan
                 bengkel praktikum.
               </p>
@@ -879,7 +868,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 5. FAQ & KONTAK PUSAT BPU */}
+        {/* 5. FAQ & KONTAK PUSAT Sarpras FT UNJ */}
         <section id='kontak' className='border-t bg-background py-16 md:py-24 scroll-mt-20'>
           <div className='container mx-auto max-w-6xl px-4 sm:px-6 space-y-12'>
             <div className='grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start'>
@@ -894,7 +883,7 @@ export default function HomePage() {
                   </h2>
                   <p className='text-muted-foreground text-sm sm:text-base leading-relaxed'>
                     Jawaban atas hal-hal yang sering ditanyakan civitas akademika terkait tata cara
-                    pelaporan dan SOP teknisi BPU.
+                    pelaporan dan SOP teknisi Sarpras FT UNJ.
                   </p>
                 </ScrollReveal>
 
@@ -926,10 +915,10 @@ export default function HomePage() {
                     Pusat Bantuan Resmi
                   </div>
                   <h3 className='text-xl sm:text-2xl font-bold tracking-tight text-foreground'>
-                    Kontak Biro Pengelolaan Umum
+                    Kontak Subbagian Umum & Sarana Prasarana FT UNJ
                   </h3>
                   <p className='text-muted-foreground text-xs sm:text-sm leading-relaxed'>
-                    Hubungi tim sekretariat BPU jika membutuhkan klarifikasi kendala sarana
+                    Hubungi tim sekretariat Sarpras FT UNJ jika membutuhkan klarifikasi kendala sarana
                     prasarana yang bersifat darurat.
                   </p>
                 </ScrollReveal>
@@ -945,7 +934,7 @@ export default function HomePage() {
                           </div>
                           <div>
                             <span className='text-[11px] text-muted-foreground block font-medium'>
-                              Telepon Hotline BPU
+                              Telepon Hotline Sarpras FT UNJ
                             </span>
                             <span className='font-bold text-sm text-foreground'>
                               (021) 489-4221
@@ -968,7 +957,7 @@ export default function HomePage() {
                           </div>
                           <div>
                             <span className='text-[11px] text-muted-foreground block font-medium'>
-                              WhatsApp Layanan BPU
+                              WhatsApp Layanan Sarpras FT UNJ
                             </span>
                             <span className='font-bold text-sm text-foreground'>0812-9000-UNJ</span>
                           </div>
@@ -989,7 +978,7 @@ export default function HomePage() {
                           </div>
                           <div>
                             <span className='text-[11px] text-muted-foreground block font-medium'>
-                              Sekretariat BPU Sarpras
+                              Sekretariat Sarpras FT UNJ Sarpras
                             </span>
                             <span className='font-semibold text-xs sm:text-sm text-foreground'>
                               Gedung Dewi Sartika Lantai 1, Kampus A Rawamangun
@@ -1024,7 +1013,7 @@ export default function HomePage() {
                 </div>
                 <p className='text-sm text-muted-foreground max-w-sm leading-relaxed'>
                   Sistem pelaporan dan pemeliharaan fasilitas terpadu di lingkungan Universitas
-                  Negeri Jakarta di bawah koordinasi Biro Pengelolaan Umum.
+                  Negeri Jakarta di bawah koordinasi Subbagian Umum & Sarana Prasarana FT UNJ.
                 </p>
                 {/* Social Media Links */}
                 <div className='flex items-center gap-2 pt-2 text-muted-foreground'>
@@ -1105,7 +1094,7 @@ export default function HomePage() {
                     </li>
                     <li>
                       <Link href='/login' className='hover:text-foreground transition-colors'>
-                        Portal Petugas BPU
+                        Portal Petugas Sarpras FT UNJ
                       </Link>
                     </li>
                   </ul>
@@ -1163,7 +1152,7 @@ export default function HomePage() {
                         rel='noreferrer'
                         className='hover:text-foreground transition-colors'
                       >
-                        WhatsApp Siaga BPU
+                        WhatsApp Siaga Sarpras FT UNJ
                       </a>
                     </li>
                     <li>
@@ -1197,7 +1186,7 @@ export default function HomePage() {
                   type='button'
                   onClick={() =>
                     alert(
-                      'Kebijakan Privasi: Data pelaporan dan informasi civitas terjamin kerahasiaannya dan hanya dipergunakan untuk keperluan operasional teknisi BPU.'
+                      'Kebijakan Privasi: Data pelaporan dan informasi civitas terjamin kerahasiaannya dan hanya dipergunakan untuk keperluan operasional teknisi Sarpras FT UNJ.'
                     )
                   }
                   className='hover:text-foreground transition-colors cursor-pointer'

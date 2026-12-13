@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json(
           {
             status: 'error',
-            message: 'Akun Anda dalam status nonaktif. Silakan hubungi loket BPU UNJ.'
+            message: 'Akun Anda dalam status nonaktif. Silakan hubungi loket Subbagian Umum & Sarana Prasarana FT UNJ.'
           },
           { status: 403 }
         );

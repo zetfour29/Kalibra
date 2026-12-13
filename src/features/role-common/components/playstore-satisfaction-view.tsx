@@ -60,7 +60,7 @@ export default function PlaystoreSatisfactionView({ portalLabel }: PlaystoreSati
   }, [satisfaction.reviews, starFilter, gedungFilter, search]);
 
   const aspectScores = [
-    { label: 'Kecepatan Respon BPU', score: 4.8 },
+    { label: 'Kecepatan Respon Sarpras FT UNJ', score: 4.8 },
     { label: 'Kualitas Hasil Perbaikan', score: satisfaction.averageRating },
     { label: 'Kemudahan Aplikasi KALIBRA', score: 4.9 },
     { label: 'Komunikasi & Keramahan', score: 4.7 }

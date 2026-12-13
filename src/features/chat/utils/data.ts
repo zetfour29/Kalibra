@@ -85,7 +85,7 @@ export const adminConversations: Conversation[] = [
       'Bahan paparan rapat pimpinan sudah kami susun.'
     ],
     autoReplies: [
-      'Baik, terima kasih atas kerja keras tim BPU. Terus jaga komitmen pelayanan prima untuk civitas akademika.',
+      'Baik, terima kasih atas kerja keras tim Sarpras FT UNJ. Terus jaga komitmen pelayanan prima untuk civitas akademika.',
       'Bagus, sertakan juga rekap kebutuhan logistik cadangan untuk semester genap di rapat hari Senin.',
       'Terima kasih, nanti kita bahas bersama para Dekan saat agenda rapat koordinasi pimpinan.'
     ]
@@ -102,7 +102,7 @@ export const adminConversations: Conversation[] = [
         id: 'logistik-1',
         sender: 'contact',
         author: 'Rian',
-        text: 'Halo rekan admin, stok lampu LED tubular 18W dan keran wastafel di gudang sentral Kampus A tersisa 12 unit setelah perbaikan gedung FIP kemarin.',
+        text: 'Halo rekan admin, stok lampu LED tubular 18W dan keran wastafel di gudang sentral Kampus A tersisa 12 unit setelah perbaikan Gedung L FT UNJ kemarin.',
         timestamp: 'Kemarin'
       },
       {
@@ -129,7 +129,7 @@ export const adminConversations: Conversation[] = [
 export const teknisiConversations: Conversation[] = [
   {
     id: 'koordinator-sarpras',
-    name: 'Pak Agus (Koordinator Sarpras BPU)',
+    name: 'Pak Agus (Koordinator Sarpras Sarpras FT UNJ)',
     title: 'Disposisi Pekerjaan & Pengambilan Material',
     status: 'online',
     unread: 1,
@@ -139,7 +139,7 @@ export const teknisiConversations: Conversation[] = [
         id: 'tek-koor-1',
         sender: 'contact',
         author: 'Pak Agus',
-        text: 'Selamat siang Mas Budi, tiket #LAP-2026-006 terkait stop kontak korsleting di Gedung Sertifikasi Guru R.301 sudah disurvei?',
+        text: 'Selamat siang Mas Budi, tiket #LAP-2026-006 terkait stop kontak korsleting di Lab Komputer & STI Gedung L FT R.301 sudah disurvei?',
         timestamp: '11:15'
       },
       {
@@ -180,7 +180,7 @@ export const teknisiConversations: Conversation[] = [
         id: 'tek-pel-1',
         sender: 'user',
         author: 'Anda',
-        text: 'Selamat siang Mas Ahmad, saya Budi dari Teknisi BPU UNJ yang menangani laporan AC bocor di R.104 Gedung Bung Hatta. Apakah saat ini ruangannya bisa diakses?',
+        text: 'Selamat siang Mas Ahmad, saya Budi dari Teknisi Subbagian Umum & Sarana Prasarana FT UNJ yang menangani laporan AC bocor di R.104 Gedung Bung Hatta. Apakah saat ini ruangannya bisa diakses?',
         timestamp: '10:45'
       },
       {
@@ -221,7 +221,7 @@ export const teknisiConversations: Conversation[] = [
         id: 'tek-rek-1',
         sender: 'contact',
         author: 'Bambang',
-        text: 'Halo Bud, nanti setelah kelar di Gedung Sertifikasi Guru, tolong bantu aku cek panel otomatis ATS genset dekat Rektorat ya. Indikator baterai ada kedip-kedip.',
+        text: 'Halo Bud, nanti setelah kelar di Lab Teknik Elektro FT, tolong bantu aku cek panel otomatis ATS genset Gedung L FT ya. Indikator baterai ada kedip-kedip.',
         timestamp: '09:30'
       },
       {
@@ -247,39 +247,39 @@ export const teknisiConversations: Conversation[] = [
 
 export const pimpinanConversations: Conversation[] = [
   {
-    id: 'kepala-biro-bpu',
-    name: 'Ir. H. Rachmat, M.T. (Kepala Biro BPU)',
+    id: 'kepala-subbag-sarpras',
+    name: 'Ir. H. Rachmat, M.T. (Kepala Biro Sarpras FT UNJ)',
     title: 'Laporan Eksekutif SLA & Kesiapan Fasilitas Kampus',
     status: 'online',
     unread: 1,
     initials: 'RM',
     messages: [
       {
-        id: 'pim-bpu-1',
+        id: 'pim-sarpras-1',
         sender: 'user',
         author: 'Anda',
         text: 'Pak Rachmat, bagaimana rekapitulasi penyelesaian laporan kerusakan fasilitas minggu ini menjelang agenda Akreditasi dan Wisuda?',
         timestamp: '08:40'
       },
       {
-        id: 'pim-bpu-2',
+        id: 'pim-sarpras-2',
         sender: 'contact',
         author: 'Ir. Rachmat',
         text: 'Izin melaporkan Prof, tingkat penyelesaian tepat waktu minggu ini mencapai 96.2%. Dari 34 laporan yang masuk, 32 tiket telah selesai dikerjakan tuntas. 2 laporan lainnya terkait penggantian sparepart modul elevator sedang tahap uji beban bersama vendor.',
         timestamp: '08:45'
       },
       {
-        id: 'pim-bpu-3',
+        id: 'pim-sarpras-3',
         sender: 'user',
         author: 'Anda',
         text: 'Sangat baik. Pastikan kelayakan genset cadangan dan sound system di Gedung Serbaguna juga sudah dilakukan simulasi beban penuh.',
         timestamp: '08:50'
       },
       {
-        id: 'pim-bpu-4',
+        id: 'pim-sarpras-4',
         sender: 'contact',
         author: 'Ir. Rachmat',
-        text: 'Siap Prof, simulasi beban genset 500 kVA sudah dijadwalkan hari Jumat ini bersama tim mekanikal elektrikal BPU.',
+        text: 'Siap Prof, simulasi beban genset 500 kVA sudah dijadwalkan hari Jumat ini bersama tim mekanikal elektrikal Sarpras FT UNJ.',
         timestamp: '08:55'
       }
     ],
@@ -366,7 +366,7 @@ export const pimpinanConversations: Conversation[] = [
       }
     ],
     quickReplies: [
-      'Sudah saya instruksikan teknisi BPU untuk tindak lanjut 1x24 jam.',
+      'Sudah saya instruksikan teknisi Sarpras FT UNJ untuk tindak lanjut 1x24 jam.',
       'Terima kasih atas temuan audit yang presisi dan konstruktif.',
       'Tolong masukkan evaluasi K3 dalam laporan triwulanan universitas.'
     ],
@@ -381,7 +381,7 @@ export const pimpinanConversations: Conversation[] = [
 export const pelaporConversations: Conversation[] = [
   {
     id: 'helpdesk-sarpras',
-    name: 'Helpdesk BPU UNJ (Layanan Sivitas)',
+    name: 'Helpdesk Subbagian Umum & Sarana Prasarana FT UNJ (Layanan Sivitas)',
     title: 'Pusat Layanan Aduan & Verifikasi Fasilitas',
     status: 'online',
     unread: 1,
@@ -397,7 +397,7 @@ export const pelaporConversations: Conversation[] = [
       {
         id: 'pel-help-2',
         sender: 'contact',
-        author: 'Helpdesk BPU',
+        author: 'Helpdesk Sarpras FT UNJ',
         text: 'Halo Mas Ahmad Fauzi! Laporan Anda telah diverifikasi dan didisposisikan kepada Teknisi Budi Santoso. Teknisi sudah dalam perjalanan menuju lokasi pengerjaan.',
         timestamp: '10:33'
       },
@@ -411,7 +411,7 @@ export const pelaporConversations: Conversation[] = [
       {
         id: 'pel-help-4',
         sender: 'contact',
-        author: 'Helpdesk BPU',
+        author: 'Helpdesk Sarpras FT UNJ',
         text: 'Tidak perlu Mas Ahmad, selama ruangan tidak terkunci teknisi kami dapat langsung melakukan pembersihan dan pengecekan pipa drainase.',
         timestamp: '10:38'
       }
@@ -439,7 +439,7 @@ export const pelaporConversations: Conversation[] = [
         id: 'pel-tek-1',
         sender: 'contact',
         author: 'Pak Budi',
-        text: 'Selamat siang Mas Ahmad Fauzi, saya Teknisi Budi dari BPU. Saya sudah di depan R.104 Bung Hatta untuk penanganan AC bocor.',
+        text: 'Selamat siang Mas Ahmad Fauzi, saya Teknisi Budi dari Sarpras FT UNJ. Saya sudah di depan R.104 Bung Hatta untuk penanganan AC bocor.',
         timestamp: '11:00'
       },
       {

@@ -26,6 +26,8 @@ import { validasiEmailCivitasUnj, buatSaranEmailMahasiswa } from '@/lib/validasi
 import { lookupPDDiktiMahasiswa } from '@/lib/pddikti';
 import { InteractiveGridPattern } from './interactive-grid';
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 export default function RegisterView() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -407,7 +409,7 @@ export default function RegisterView() {
               &ldquo;Layanan terpadu pelaporan dan pemeliharaan fasilitas sarana prasarana pembelajaran Universitas Negeri Jakarta.&rdquo;
             </p>
             <footer className='text-sidebar-foreground/70 text-sm'>
-              Biro Pengelolaan Umum (BPU) UNJ
+              Subbagian Umum & Sarana Prasarana FT UNJ
             </footer>
           </blockquote>
         </div>
@@ -789,7 +791,7 @@ export default function RegisterView() {
         </div>
 
         <div className='text-center text-xs text-muted-foreground/60 py-2'>
-          &copy; {new Date().getFullYear()} {APP_NAME} Universitas Negeri Jakarta
+          &copy; {CURRENT_YEAR} {APP_NAME} Universitas Negeri Jakarta
         </div>
       </div>
     </div>

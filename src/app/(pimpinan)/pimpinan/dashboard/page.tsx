@@ -42,7 +42,7 @@ export default function PimpinanDashboardPage() {
       desc: 'Menunggu Penugasan',
       val: '18',
       badge: <Badge variant='secondary'>Antrean</Badge>,
-      footer: 'Verifikasi & disposisi teknisi BPU'
+      footer: 'Verifikasi & disposisi teknisi Sarpras FT UNJ'
     },
     {
       desc: 'Sedang Diproses',

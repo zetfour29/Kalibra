@@ -95,7 +95,7 @@ export async function POST(req: NextRequest) {
 
     if (user.status === 'nonaktif') {
       return NextResponse.json(
-        { status: 'error', message: 'Akun Anda dalam status nonaktif. Silakan hubungi admin BPU.' },
+        { status: 'error', message: 'Akun Anda dalam status nonaktif. Silakan hubungi admin Sarpras FT UNJ.' },
         { status: 403 }
       );
     }

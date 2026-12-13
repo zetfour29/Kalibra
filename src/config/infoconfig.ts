@@ -6,10 +6,10 @@ export const productInfoContent: InfobarContent = {
     {
       title: 'Ringkasan',
       description:
-        'Halaman Laporan Fasilitas memungkinkan SuperAdmin BPU memverifikasi laporan kerusakan, menetapkan tingkat urgensi (Rendah, Sedang, Tinggi, Darurat), serta memantau Total Reports per fasilitas di Kampus A FT UNJ.',
+        'Halaman Laporan Fasilitas memungkinkan SuperAdmin Sarpras FT UNJ memverifikasi laporan kerusakan, menetapkan tingkat urgensi (Rendah, Sedang, Tinggi, Darurat), serta memantau Total Reports per fasilitas di Kampus A FT UNJ.',
       links: [
         {
-          title: 'Panduan Verifikasi Laporan BPU',
+          title: 'Panduan Verifikasi Laporan Sarpras FT UNJ',
           url: '#'
         }
       ]

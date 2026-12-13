@@ -108,7 +108,8 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
 
   // Status alur pengerjaan
   const isMenunggu = report.status === 'Menunggu';
-  const isDiproses = report.status === 'Diproses';
+  const isDiproses = report.status === 'Diproses' || report.status === 'Dalam Perbaikan';
+  const isMenungguPersetujuan = report.status === 'Menunggu Persetujuan';
   const isSelesai = report.status === 'Selesai';
 
   return (
@@ -170,7 +171,7 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
               size='sm'
               onClick={handlePrint}
               className='h-8 text-xs'
-              title='Cetak lembar bukti tiket resmi BPU'
+              title='Cetak lembar bukti tiket resmi Sarpras FT UNJ'
             >
               <Icons.printer className='mr-1.5 size-3.5' />
               Cetak Tiket
@@ -186,16 +187,6 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
                 Feedback Layanan
               </Button>
             )}
-
-            <Button
-              variant='ghost'
-              size='sm'
-              render={<Link href='/pelapor/ai-chat' aria-label='Tanya AI' />}
-              className='h-8 text-xs text-muted-foreground hover:text-primary'
-            >
-              <Icons.sparkles className='mr-1.5 size-3.5 text-primary' />
-              Bantuan AI
-            </Button>
           </div>
         </div>
 
@@ -241,13 +232,15 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
           <CardContent className='p-4 sm:p-5 border-t border-border/60 bg-background'>
             <div className='space-y-3'>
               <div className='flex items-center justify-between text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'>
-                <span>Alur Penanganan BPU UNJ</span>
+                <span>Alur Penanganan Subbagian Umum & Sarana Prasarana FT UNJ</span>
                 <span className='text-[11px] font-medium normal-case text-primary'>
                   {isSelesai
                     ? 'Penanganan Selesai 100%'
-                    : isDiproses
-                    ? 'Teknisi Sedang di Lapangan'
-                    : 'Menunggu Verifikasi BPU'}
+                    : isMenungguPersetujuan
+                      ? 'Menunggu Persetujuan (ACC) Pimpinan'
+                      : isDiproses
+                        ? 'Teknisi Sedang di Lapangan'
+                        : 'Menunggu Verifikasi Sarpras FT UNJ'}
                 </span>
               </div>
 
@@ -288,7 +281,7 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
                         <span>2</span>
                       )}
                     </div>
-                    <span className='text-xs font-bold text-foreground truncate'>2. Verifikasi BPU</span>
+                    <span className='text-xs font-bold text-foreground truncate'>2. Verifikasi Sarpras FT UNJ</span>
                   </div>
                   <p className='text-[11px] text-muted-foreground truncate'>
                     {!isMenunggu ? 'SPK Diterbitkan' : 'Validasi Urgensi'}
@@ -298,7 +291,7 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
                 {/* Step 3 */}
                 <div
                   className={`p-2.5 rounded-lg border transition-colors ${
-                    isSelesai
+                    isSelesai || isMenungguPersetujuan
                       ? 'border-emerald-500/40 bg-emerald-500/5'
                       : isDiproses
                       ? 'border-primary/60 bg-primary/10 shadow-2xs'
@@ -308,14 +301,14 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
                   <div className='flex items-center gap-1.5 mb-1'>
                     <div
                       className={`size-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
-                        isSelesai
+                        isSelesai || isMenungguPersetujuan
                           ? 'bg-emerald-500 text-white'
                           : isDiproses
                           ? 'bg-primary text-primary-foreground animate-pulse'
                           : 'bg-muted text-muted-foreground'
                       }`}
                     >
-                      {isSelesai ? (
+                      {isSelesai || isMenungguPersetujuan ? (
                         <Icons.check className='size-3 stroke-[3]' />
                       ) : (
                         <Icons.tools className='size-2.5' />
@@ -324,7 +317,7 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
                     <span className='text-xs font-bold text-foreground truncate'>3. Pengerjaan</span>
                   </div>
                   <p className='text-[11px] text-muted-foreground truncate'>
-                    {report.teknisiNama || 'Regu Teknisi BPU'}
+                    {report.teknisiNama || 'Regu Teknisi Sarpras FT UNJ'}
                   </p>
                 </div>
 
@@ -333,7 +326,9 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
                   className={`p-2.5 rounded-lg border transition-colors ${
                     isSelesai
                       ? 'border-emerald-500/50 bg-emerald-500/10 shadow-2xs'
-                      : 'border-border/60 bg-muted/20 opacity-60'
+                      : isMenungguPersetujuan
+                        ? 'border-primary/50 bg-primary/5 shadow-2xs'
+                        : 'border-border/60 bg-muted/20 opacity-60'
                   }`}
                 >
                   <div className='flex items-center gap-1.5 mb-1'>
@@ -341,7 +336,9 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
                       className={`size-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
                         isSelesai
                           ? 'bg-emerald-500 text-white'
-                          : 'bg-muted text-muted-foreground'
+                          : isMenungguPersetujuan
+                            ? 'bg-primary text-primary-foreground animate-pulse'
+                            : 'bg-muted text-muted-foreground'
                       }`}
                     >
                       {isSelesai ? (
@@ -350,10 +347,14 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
                         <span>4</span>
                       )}
                     </div>
-                    <span className='text-xs font-bold text-foreground truncate'>4. Tuntas &amp; Dinilai</span>
+                    <span className='text-xs font-bold text-foreground truncate'>4. Persetujuan &amp; Selesai</span>
                   </div>
                   <p className='text-[11px] text-muted-foreground truncate'>
-                    {isSelesai ? 'Sarana Normal' : 'Verifikasi Akhir'}
+                    {isSelesai
+                      ? 'Disetujui Pimpinan'
+                      : isMenungguPersetujuan
+                        ? 'Menunggu ACC Pimpinan'
+                        : 'Verifikasi Akhir'}
                   </p>
                 </div>
               </div>
@@ -423,7 +424,7 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
               </CardContent>
             </Card>
 
-            {/* Card Pengerjaan & Tindakan Teknisi BPU */}
+            {/* Card Pengerjaan & Tindakan Teknisi Sarpras FT UNJ */}
             <Card className='border-border/80 shadow-xs'>
               <CardHeader className='p-4 pb-2.5'>
                 <div className='flex items-center justify-between'>
@@ -432,7 +433,7 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
                       <Icons.tools className='size-3.5' />
                     </div>
                     <div>
-                      <CardTitle className='text-sm font-bold'>Catatan Penanganan Teknisi BPU</CardTitle>
+                      <CardTitle className='text-sm font-bold'>Catatan Penanganan Teknisi Sarpras FT UNJ</CardTitle>
                       <CardDescription className='text-xs'>
                         Laporan tindakan teknis pengerjaan di lapangan.
                       </CardDescription>
@@ -453,7 +454,7 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
                       Teknisi Penanggung Jawab
                     </span>
                     <span className='font-bold text-xs text-foreground block truncate'>
-                      {report.teknisiNama || 'Dalam Penjadwalan BPU'}
+                      {report.teknisiNama || 'Dalam Penjadwalan Sarpras FT UNJ'}
                     </span>
                     <span className='text-[10px] text-muted-foreground block truncate'>
                       Divisi Pemeliharaan Sarpras Kampus
@@ -496,7 +497,7 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
                 <div className='flex items-center gap-2 p-2.5 rounded-lg bg-primary/5 border border-primary/20 text-[11px] text-muted-foreground'>
                   <Icons.shieldCheck className='size-4 text-primary shrink-0' />
                   <span>
-                    <strong>Garansi Layanan BPU UNJ:</strong> Masa observasi 7 hari. Jika kendala berulang, tiket dapat dibuka kembali.
+                    <strong>Garansi Layanan Subbagian Umum & Sarana Prasarana FT UNJ:</strong> Masa observasi 7 hari. Jika kendala berulang, tiket dapat dibuka kembali.
                   </span>
                 </div>
               </CardContent>
@@ -649,7 +650,7 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
               </CardContent>
             </Card>
 
-            {/* Card Bantuan Sekretariat BPU & Kontak Cepat */}
+            {/* Card Bantuan Sekretariat Sarpras FT UNJ & Kontak Cepat */}
             <Card className='border-border/80 shadow-xs bg-muted/10'>
               <CardHeader className='p-4 pb-2.5'>
                 <div className='flex items-center gap-2'>
@@ -657,7 +658,7 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
                     <Icons.phone className='size-3.5' />
                   </div>
                   <div>
-                    <CardTitle className='text-sm font-bold'>Pusat Kendali BPU UNJ</CardTitle>
+                    <CardTitle className='text-sm font-bold'>Pusat Kendali Subbagian Umum & Sarana Prasarana FT UNJ</CardTitle>
                     <CardDescription className='text-xs'>
                       Butuh penanganan sarpras darurat?
                     </CardDescription>
@@ -667,7 +668,7 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
               <CardContent className='p-4 pt-1 space-y-2.5 text-xs'>
                 <div className='rounded-lg border border-border/60 bg-background p-2.5 space-y-1.5'>
                   <div className='flex items-center justify-between'>
-                    <span className='text-muted-foreground'>Hotline BPU:</span>
+                    <span className='text-muted-foreground'>Hotline Sarpras FT UNJ:</span>
                     <a
                       href='tel:0214894221'
                       className='font-bold text-foreground hover:text-primary transition-colors'

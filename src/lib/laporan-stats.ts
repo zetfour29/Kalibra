@@ -45,7 +45,7 @@ export interface SystemMetricsSummary {
 function deriveReviewTags(item: LaporanItem): string[] {
   const rating = item.feedback?.rating ?? 5;
   if (rating >= 5) {
-    if (item.kategori.includes('Listrik') || item.kategori.includes('AC')) {
+    if (item.kategori.includes('Elektrikal')) {
       return ['Respon Cepat', 'Teknisi Ramah & Sopan', 'Fasilitas Berfungsi Normal'];
     }
     return ['Penanganan Rapi', 'Tuntas Tepat Waktu', 'Fasilitas Berfungsi Normal'];
@@ -71,7 +71,7 @@ export function extractFeedbackReviews(
       lokasi: r.lokasi,
       pelaporNama: r.pelaporNama,
       pelaporEmail: r.pelaporEmail,
-      teknisiNama: r.teknisiNama || 'Tim Teknisi BPU',
+      teknisiNama: r.teknisiNama || 'Tim Teknisi Sarpras FT UNJ',
       rating: r.feedback!.rating,
       komentar: r.feedback!.komentar,
       tanggal: r.feedback!.tanggal,
@@ -108,7 +108,12 @@ export function computeSatisfactionSummary(reviews: FeedbackReviewEntry[]): Sati
 export function getSystemMetrics(reports: LaporanItem[] = MOCK_LAPORAN): SystemMetricsSummary {
   const totalLaporan = reports.length;
   const selesaiCount = reports.filter((r) => r.status === 'Selesai').length;
-  const diprosesCount = reports.filter((r) => r.status === 'Diproses').length;
+  const diprosesCount = reports.filter(
+    (r) =>
+      r.status === 'Diproses' ||
+      r.status === 'Dalam Perbaikan' ||
+      r.status === 'Menunggu Persetujuan'
+  ).length;
   const menungguCount = reports.filter((r) => r.status === 'Menunggu').length;
   const ditolakCount = reports.filter((r) => r.status === 'Ditolak').length;
   const selesaiPercentage = totalLaporan > 0 ? Math.round((selesaiCount / totalLaporan) * 100) : 0;

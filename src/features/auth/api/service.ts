@@ -24,13 +24,13 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
   },
   {
     role: 'teknisi',
-    roleLabel: 'Teknisi Lapangan BPU',
-    badge: 'Teknisi BPU',
+    roleLabel: 'Teknisi Lapangan Sarpras FT UNJ',
+    badge: 'Teknisi Sarpras FT UNJ',
     identifier: '198503122010011003',
     password: 'unjfix2026',
     name: 'Bambang Irawan, A.Md.',
     email: 'bambang.teknisi@unj.ac.id',
-    unit: 'Divisi Elektrikal & AC - Biro Pengelolaan Umum',
+    unit: 'Divisi Elektrikal & AC - Subbagian Umum & Sarana Prasarana FT UNJ',
     description: 'Akses daftar tugas perbaikan, status penanganan tiket lapangan, dan update suku cadang.',
     icon: 'tools'
   },
@@ -48,13 +48,13 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
   },
   {
     role: 'super_admin',
-    roleLabel: 'Super Admin BPU UNJ',
+    roleLabel: 'Super Admin Subbagian Umum & Sarana Prasarana FT UNJ',
     badge: 'Super Admin',
     identifier: '198001012005011001',
     password: 'unjfix2026',
     name: 'Suryono Hartono, S.Kom.',
-    email: 'admin.bpu@unj.ac.id',
-    unit: 'Pusat Kendali Operasional BPU Kampus A UNJ',
+    email: 'admin.sarpras@unj.ac.id',
+    unit: 'Pusat Kendali Operasional Sarpras FT UNJ Kampus A UNJ',
     description: 'Akses penuh seluruh kontrol sistem, verifikasi tiket masuk, penugasan teknisi, dan master data.',
     icon: 'shieldCheck'
   }

@@ -1,66 +1,90 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardHeader, CardContent, CardTitle, CardDescription } from '@/components/ui/card';
+import { Icons } from '@/components/icons';
 import { StatusBadge } from '@/features/role-common/components/status-badge';
 
-const laporanData = [
+type KategoriSingkat =
+  | 'Elektrikal'
+  | 'Plumbing / Sanitasi'
+  | 'Bangunan & Fasilitas Kelas'
+  | 'Dampak Lingkungan';
+
+const laporanData: Array<{
+  lokasi: string;
+  item: string;
+  kategori: KategoriSingkat;
+  status: string;
+}> = [
   {
-    lokasi: 'Gedung Dewi Sartika Lt. 4',
-    item: 'AC Tidak Dingin & Bocor Air',
-    avatar: 'https://api.slingacademy.com/public/sample-users/1.png',
-    fallback: 'DS',
-    status: 'Diproses'
+    lokasi: 'Gedung Dewi Sartika Lt. 4 (FT UNJ)',
+    item: 'AC Ruang Kuliah FT Tidak Dingin',
+    kategori: 'Elektrikal',
+    status: 'Dalam Perbaikan'
   },
   {
-    lokasi: 'Gedung Daksinapati FIP',
-    item: 'Proyektor Ruang 201 Rusak',
-    avatar: 'https://api.slingacademy.com/public/sample-users/2.png',
-    fallback: 'DK',
-    status: 'Diproses'
+    lokasi: 'Lab Komputer & STI Gedung L FT',
+    item: 'Proyektor Ruang Praktikum Rusak',
+    kategori: 'Elektrikal',
+    status: 'Dalam Perbaikan'
   },
   {
-    lokasi: 'Lab Komputer FMIPA',
-    item: 'MCB Listrik Sering Trip',
-    avatar: 'https://api.slingacademy.com/public/sample-users/3.png',
-    fallback: 'LK',
-    status: 'Verifikasi'
+    lokasi: 'Bengkel Teknik Elektro & Mesin FT',
+    item: 'MCB Panel Daya Sering Trip',
+    kategori: 'Elektrikal',
+    status: 'Menunggu'
   },
   {
-    lokasi: 'Gedung RA Kartini FBS',
-    item: 'Pintu Ruang 203 Macet',
-    avatar: 'https://api.slingacademy.com/public/sample-users/4.png',
-    fallback: 'RK',
+    lokasi: 'Gedung Ki Hajar Dewantara (Area FT)',
+    item: 'Pintu Ruang Kuliah 203 Macet',
+    kategori: 'Bangunan & Fasilitas Kelas',
     status: 'Selesai'
   },
   {
-    lokasi: 'Toilet Gedung L FT (Kampus A)',
+    lokasi: 'Toilet Gedung L FT UNJ',
     item: 'Keran Air Patah & Rembes',
-    avatar: 'https://api.slingacademy.com/public/sample-users/5.png',
-    fallback: 'FT',
+    kategori: 'Plumbing / Sanitasi',
     status: 'Selesai'
   }
 ];
+
+function renderCategoryIcon(kategori: KategoriSingkat) {
+  switch (kategori) {
+    case 'Elektrikal':
+      return <Icons.bolt className='size-4' />;
+    case 'Plumbing / Sanitasi':
+      return <Icons.droplet className='size-4' />;
+    case 'Bangunan & Fasilitas Kelas':
+      return <Icons.building className='size-4' />;
+    case 'Dampak Lingkungan':
+      return <Icons.shieldCheck className='size-4' />;
+  }
+}
 
 export function RecentSales() {
   return (
     <Card className='h-full'>
       <CardHeader>
         <CardTitle>Laporan Fasilitas Terbaru</CardTitle>
-        <CardDescription>5 laporan pengaduan fasilitas terkini.</CardDescription>
+        <CardDescription>5 laporan pengaduan fasilitas terkini FT UNJ.</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className='space-y-8'>
+        <div className='space-y-5'>
           {laporanData.map((item, index) => (
-            <div key={index} className='flex items-center'>
-              <Avatar className='h-9 w-9'>
-                <AvatarImage src={item.avatar} alt='Avatar' />
-                <AvatarFallback>{item.fallback}</AvatarFallback>
-              </Avatar>
-              <div className='ml-4 space-y-1'>
-                <p className='text-sm leading-none font-medium'>{item.lokasi}</p>
-                <p className='text-muted-foreground text-sm'>{item.item}</p>
+            <div key={index} className='flex items-center gap-3'>
+              <div
+                className='flex size-9 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary'
+                title={item.kategori}
+                aria-label={item.kategori}
+              >
+                {renderCategoryIcon(item.kategori)}
               </div>
-              <div className='ml-auto font-medium'>
-                <StatusBadge status={item.status} />
+              <div className='min-w-0 flex-1 space-y-0.5'>
+                <p className='text-sm leading-snug font-medium truncate'>{item.lokasi}</p>
+                <p className='text-muted-foreground text-xs sm:text-sm leading-snug truncate'>
+                  {item.item}
+                </p>
+              </div>
+              <div className='ml-auto shrink-0 font-medium'>
+                <StatusBadge status={item.status} className='w-[116px] text-[11px]' />
               </div>
             </div>
           ))}

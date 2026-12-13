@@ -31,14 +31,14 @@ const initialColumns: Record<string, Task[]> = {
     },
     {
       id: '2',
-      title: 'Penggantian Lampu LED Koridor FIP Lt. 2',
+      title: 'Penggantian Lampu LED Koridor Gedung L FT Lt. 2',
       priority: 'medium',
       assignee: 'Ahmad Fauzi (Listrik)',
       dueDate: '2026-10-25'
     },
     {
       id: '3',
-      title: 'Perbaikan Engsel Pintu Ruang Dosen FBS',
+      title: 'Perbaikan Engsel Pintu Ruang Dosen FT UNJ',
       priority: 'low',
       assignee: 'Suryono (Sarpras)',
       dueDate: '2026-10-26'
@@ -54,7 +54,7 @@ const initialColumns: Record<string, Task[]> = {
   inProgress: [
     {
       id: '4',
-      title: 'Penggantian Kabel Power Proyektor FMIPA 301',
+      title: 'Penggantian Kabel Power Proyektor Lab Komputer & STI Gedung L FT',
       priority: 'high',
       assignee: 'Ahmad Fauzi (Listrik)',
       dueDate: '2026-10-23'
@@ -113,7 +113,7 @@ export const useTaskStore = create<KanbanState>()(
             title: title.trim(),
             description: description?.trim() || undefined,
             priority: 'medium',
-            assignee: 'Teknisi BPU',
+            assignee: 'Teknisi Sarpras FT UNJ',
             dueDate: new Date().toISOString().split('T')[0]
           };
 

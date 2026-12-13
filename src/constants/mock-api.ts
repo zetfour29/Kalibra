@@ -17,6 +17,9 @@ export type Product = {
   created_at: string;
   price: number;
   prioritas?: UrgensiLaporan;
+  status?: string;
+  teknisiNama?: string;
+  alasanPenolakan?: string;
   id: number;
   category: string;
   updated_at: string;
@@ -26,63 +29,63 @@ function generateRandomProductData(id: number): Product {
   const facilityItems = [
     {
       name: 'AC Split Daikin 2 PK (Gedung Dewi Sartika Lt. 4)',
-      category: 'AC & Pendingin',
+      category: 'Elektrikal',
       desc: 'Unit AC mengeluarkan suara dengung dan tidak mendinginkan ruangan.'
     },
     {
-      name: 'Lampu LED Panel 36W (Lab Komputer FMIPA)',
-      category: 'Kelistrikan',
+      name: 'Lampu LED Panel 36W (Lab Komputer FT)',
+      category: 'Elektrikal',
       desc: 'Panel lampu LED mati total di deretan meja praktikum 3.'
     },
     {
-      name: 'Proyektor Epson EB-X400 (Ruang Kuliah FIP 204)',
-      category: 'Multimedia & Lab',
+      name: 'Proyektor Epson EB-X400 (Ruang Kuliah FT 204)',
+      category: 'Elektrikal',
       desc: 'Lampu proyektor berkedip merah dan tidak memancarkan proyeksi.'
     },
     {
-      name: 'Kran Wastafel & Pipa Saluran (Toilet Gedung RA Kartini Lt. 2)',
-      category: 'Sanitasi & Air',
+      name: 'Kran Wastafel & Pipa Saluran (Toilet Gedung L FT UNJ Lt. 2)',
+      category: 'Plumbing / Sanitasi',
       desc: 'Kran air patah dan rembesan air membasahi lantai koridor.'
     },
     {
       name: '15 Unit Kursi Kuliah Lipat (Ruang 305 Gedung KHD)',
-      category: 'Furnitur & Meja',
+      category: 'Bangunan & Fasilitas Kelas',
       desc: 'Sandaran dan meja lipat goyang, butuh pengelasan dan baut ulang.'
     },
     {
-      name: 'Pintu Kaca Utama Macet (Perpustakaan Pusat UNJ)',
-      category: 'Pintu & Bangunan',
+      name: 'Pintu Kaca Utama Macet (Gedung L Lab & Bengkel FT)',
+      category: 'Bangunan & Fasilitas Kelas',
       desc: 'Door closer rusak sehingga pintu tidak dapat menutup rapat.'
     },
     {
-      name: 'Stop Kontak Dinding Terbakar (Lab Bahasa FBS Lt. 3)',
-      category: 'Kelistrikan',
+      name: 'Stop Kontak Dinding Terbakar (Lab Elektronika FT Lt. 3)',
+      category: 'Elektrikal',
       desc: 'Terjadi percikan api saat dicolokkan perangkat audio.'
     },
     {
       name: 'Access Point WiFi Sinyal Lemah (Gedung L Lab & Bengkel FT Lt. 2)',
-      category: 'Jaringan & WiFi',
+      category: 'Elektrikal',
       desc: 'Koneksi internet civitas di ruang praktikum sering terputus-putus.'
     },
     {
       name: 'Plafon Gypsum Rembes Air Hujan (Gedung Dewi Sartika Lt. 6)',
-      category: 'Pintu & Bangunan',
+      category: 'Bangunan & Fasilitas Kelas',
       desc: 'Terdapat bercak air dan risiko plafon runtuh jika hujan lebat.'
     },
     {
       name: 'Papan Tulis Whiteboard Retak (Ruang Teori FT 102)',
-      category: 'Furnitur & Meja',
+      category: 'Bangunan & Fasilitas Kelas',
       desc: 'Lapisan melamin papan tulis mengelupas dan sulit dihapus.'
     },
     {
-      name: 'Pompa Air Tower Gedung Kuliah Bersama',
-      category: 'Sanitasi & Air',
+      name: 'Pompa Air & Saluran Drainase (Gedung Kuliah FT)',
+      category: 'Plumbing / Sanitasi',
       desc: 'Otomatis radar pompa tidak memutus aliran saat tandon penuh.'
     },
     {
-      name: 'Kipas Blower Exhaust Fan (Lab Kimia FMIPA)',
-      category: 'AC & Pendingin',
-      desc: 'Exhaust fan tidak berputar, sirkulasi uap praktikum terganggu.'
+      name: 'Genangan & Drainase Taman Terbuka (Area Luar Gedung L FT)',
+      category: 'Dampak Lingkungan',
+      desc: 'Saluran resapan tersumbat daun dan menimbulkan genangan saat hujan.'
     }
   ];
 

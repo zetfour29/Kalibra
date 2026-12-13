@@ -1,6 +1,8 @@
 'use client';
 
-import type { FC } from 'react';
+import { useSyncExternalStore, type FC } from 'react';
+
+const emptySubscribe = () => () => {};
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
@@ -78,6 +80,11 @@ export const NotificationCard: FC<NotificationCardProps> = ({
   className
 }) => {
   const isUnread = status === 'unread';
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   return (
     <div
@@ -177,8 +184,11 @@ export const NotificationCard: FC<NotificationCardProps> = ({
 
           {/* Timestamp */}
           {createdAt && (
-            <span className='text-muted-foreground/60 inline-block text-[11px]'>
-              {formatDate(createdAt)}
+            <span
+              suppressHydrationWarning
+              className='text-muted-foreground/60 inline-block text-[11px]'
+            >
+              {mounted ? formatDate(createdAt) : ''}
             </span>
           )}
         </div>

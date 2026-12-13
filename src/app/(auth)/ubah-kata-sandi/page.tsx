@@ -61,10 +61,14 @@ export default function UbahKataSandiPage() {
 
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
         <div>
-          <label style={{ display: 'block', fontSize: '0.875rem', marginBottom: '0.25rem' }}>
+          <label
+            htmlFor='new-password'
+            style={{ display: 'block', fontSize: '0.875rem', marginBottom: '0.25rem' }}
+          >
             Kata Sandi Baru
           </label>
           <input
+            id='new-password'
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
@@ -75,10 +79,14 @@ export default function UbahKataSandiPage() {
         </div>
 
         <div>
-          <label style={{ display: 'block', fontSize: '0.875rem', marginBottom: '0.25rem' }}>
+          <label
+            htmlFor='confirm-password'
+            style={{ display: 'block', fontSize: '0.875rem', marginBottom: '0.25rem' }}
+          >
             Konfirmasi Kata Sandi Baru
           </label>
           <input
+            id='confirm-password'
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}

@@ -37,6 +37,7 @@ ARG NEXT_PUBLIC_SENTRY_DISABLED=true
 
 ENV BUILD_STANDALONE=true
 
+RUN npx prisma generate
 RUN npm run build
 
 # ============================================

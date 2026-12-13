@@ -36,7 +36,7 @@ export function setClientSession(
           ? 'Bambang Irawan (Teknisi)'
           : code.startsWith('023')
             ? 'Prof. Dr. Ir. Hendra (Pimpinan)'
-            : 'Super Admin BPU UNJ'),
+            : 'Super Admin Subbagian Umum & Sarana Prasarana FT UNJ'),
     email: extra?.email,
     unit: extra?.unit,
     roleLabel: ROLE_LABELS[role],

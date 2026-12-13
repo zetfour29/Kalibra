@@ -64,7 +64,7 @@ export default function RiwayatLaporanPage() {
           <div>
             <h2 className='text-2xl font-bold tracking-tight'>Riwayat Laporan</h2>
             <p className='text-muted-foreground text-sm'>
-              Daftar seluruh laporan sarana prasarana yang pernah Anda ajukan ke BPU UNJ.
+              Daftar seluruh laporan sarana prasarana yang pernah Anda ajukan ke Subbagian Umum & Sarana Prasarana FT UNJ.
             </p>
           </div>
           <div className='flex items-center gap-2'>
@@ -146,7 +146,7 @@ export default function RiwayatLaporanPage() {
                   <TableHead>Kategori</TableHead>
                   <TableHead>Lokasi / Gedung</TableHead>
                   <TableHead>Tanggal</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead className='w-[172px] text-center'>Status</TableHead>
                   <TableHead className='w-[80px] text-right'>Aksi</TableHead>
                 </TableRow>
               </TableHeader>
@@ -201,7 +201,7 @@ export default function RiwayatLaporanPage() {
                       <TableCell className='text-xs text-muted-foreground whitespace-nowrap'>
                         {item.tanggal}
                       </TableCell>
-                      <TableCell>{renderStatusBadge(item.status)}</TableCell>
+                      <TableCell className='text-center'>{renderStatusBadge(item.status)}</TableCell>
                       <TableCell className='text-right'>
                         <Button
                           variant='ghost'

@@ -26,8 +26,8 @@ export function getRoleFromPathname(pathname: string): NotificationRole {
 
 export const ROLE_NOTIFICATION_LABELS: Record<NotificationRole, string> = {
   pelapor: 'Pelapor (Sivitas UNJ)',
-  teknisi: 'Teknisi BPU',
-  pimpinan: 'Pimpinan BPU',
+  teknisi: 'Teknisi Sarpras FT UNJ',
+  pimpinan: 'Pimpinan Sarpras FT UNJ',
   admin: 'Administrator Sarpras'
 };
 
@@ -76,8 +76,8 @@ export const mockNotificationsByRole: Record<NotificationRole, Notification[]> =
     },
     {
       id: 'pelapor-3',
-      title: 'Pesan Baru dari Petugas BPU',
-      body: 'Petugas BPU: "Mohon konfirmasi letak kunci ruangan R. 402 agar teknisi kami dapat melakukan pengecekan."',
+      title: 'Pesan Baru dari Petugas Sarpras FT UNJ',
+      body: 'Petugas Sarpras FT UNJ: "Mohon konfirmasi letak kunci ruangan R. 402 agar teknisi kami dapat melakukan pengecekan."',
       status: 'unread',
       createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
       role: 'pelapor',
@@ -165,7 +165,7 @@ export const mockNotificationsByRole: Record<NotificationRole, Notification[]> =
     {
       id: 'teknisi-3',
       title: 'Pesan Koordinasi Sarpras',
-      body: 'Koordinator Sarpras BPU: "Material freon R32 dan kapasitor cadangan sudah dapat diambil di gudang teknisi."',
+      body: 'Koordinator Sarpras Sarpras FT UNJ: "Material freon R32 dan kapasitor cadangan sudah dapat diambil di gudang teknisi."',
       status: 'unread',
       createdAt: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(),
       role: 'teknisi',
@@ -199,7 +199,7 @@ export const mockNotificationsByRole: Record<NotificationRole, Notification[]> =
     {
       id: 'teknisi-5',
       title: 'Jadwal Pemeliharaan Preventif',
-      body: 'Pemeriksaan rutin panel listrik utama Gedung Sertifikasi Guru dijadwalkan hari Jumat pagi.',
+      body: 'Pemeriksaan rutin panel listrik utama Lab & Bengkel Teknik Elektro FT dijadwalkan hari Jumat pagi.',
       status: 'read',
       createdAt: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(),
       role: 'teknisi',

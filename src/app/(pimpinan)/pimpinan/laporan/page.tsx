@@ -338,7 +338,7 @@ export default function PimpinanLaporanPage() {
                 </CardAction>
               </CardHeader>
               <CardFooter className='text-xs text-muted-foreground'>
-                Dalam perbaikan fisik teknisi BPU
+                Dalam perbaikan fisik teknisi Sarpras FT UNJ
               </CardFooter>
             </Card>
           </motion.div>
@@ -527,10 +527,10 @@ export default function PimpinanLaporanPage() {
                   <TableHead className='min-w-[200px] font-semibold text-xs'>Kendala & Fasilitas</TableHead>
                   <TableHead className='min-w-[160px] font-semibold text-xs'>Lokasi Kampus</TableHead>
                   <TableHead className='min-w-[150px] font-semibold text-xs'>Pelapor</TableHead>
-                  <TableHead className='min-w-[140px] font-semibold text-xs'>Teknisi BPU</TableHead>
+                  <TableHead className='min-w-[140px] font-semibold text-xs'>Teknisi Sarpras FT UNJ</TableHead>
                   <TableHead className='w-[100px] font-semibold text-xs'>Urgensi</TableHead>
                   <TableHead className='w-[100px] font-semibold text-xs'>Tanggal</TableHead>
-                  <TableHead className='w-[110px] font-semibold text-xs'>Status</TableHead>
+                  <TableHead className='w-[172px] font-semibold text-xs text-center'>Status</TableHead>
                   <TableHead className='text-right font-semibold text-xs w-[140px] print:hidden'>
                     Aksi Pimpinan
                   </TableHead>
@@ -601,7 +601,7 @@ export default function PimpinanLaporanPage() {
                       <TableCell className='text-xs text-muted-foreground tabular-nums whitespace-nowrap'>
                         {item.tanggal}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className='text-center'>
                         <StatusBadge status={item.status} />
                       </TableCell>
                       <TableCell className='text-right print:hidden' onClick={(e) => e.stopPropagation()}>
@@ -641,18 +641,18 @@ export default function PimpinanLaporanPage() {
                                 Ubah Status Cepat
                               </DropdownMenuLabel>
                               <DropdownMenuItem
-                                onClick={(e) => handleQuickStatusChange(e, item, 'Diproses')}
-                                disabled={item.status === 'Diproses'}
-                              >
-                                <Icons.clock className='mr-1.5 size-3.5' />
-                                Tandai Diproses
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
                                 onClick={(e) => handleQuickStatusChange(e, item, 'Selesai')}
                                 disabled={item.status === 'Selesai'}
                               >
                                 <Icons.check className='mr-1.5 size-3.5' />
-                                Tandai Selesai
+                                Setujui (ACC → Selesai)
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={(e) => handleQuickStatusChange(e, item, 'Dalam Perbaikan')}
+                                disabled={item.status === 'Dalam Perbaikan'}
+                              >
+                                <Icons.refresh className='mr-1.5 size-3.5' />
+                                Revisi (Dalam Perbaikan)
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 variant='destructive'

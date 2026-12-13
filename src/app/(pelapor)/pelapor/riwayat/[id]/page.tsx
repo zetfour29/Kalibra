@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const decodedId = decodeURIComponent(id);
   return {
     title: `Tiket ${decodedId} | ${APP_NAME}`,
-    description: `Rincian tiket pemeliharaan sarana prasarana ${decodedId} Biro Pengelolaan Umum (BPU) Universitas Negeri Jakarta.`
+    description: `Rincian tiket pemeliharaan sarana prasarana ${decodedId} Subbagian Umum & Sarana Prasarana FT UNJ.`
   };
 }
 

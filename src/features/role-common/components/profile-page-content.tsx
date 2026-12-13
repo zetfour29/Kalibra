@@ -244,7 +244,7 @@ export default function ProfilePageContent({ initialData }: ProfilePageContentPr
                     Kontak Koordinasi &amp; Lokasi
                   </h3>
                   <p className='text-xs text-muted-foreground mt-0.5'>
-                    Saluran aktif yang digunakan tim teknisi BPU untuk konfirmasi penanganan sarpras
+                    Saluran aktif yang digunakan tim teknisi Sarpras FT UNJ untuk konfirmasi penanganan sarpras
                     di lokasi.
                   </p>
                 </div>

@@ -135,13 +135,13 @@ export const heatmapMatrix = [
     values: { ac: 12, listrik: 10, multimedia: 6, plumbing: 5, furniture: 5 }
   },
   {
-    gedung: 'Gedung RA Kartini',
-    ruangRawan: 'R. 205 & Musholla Lt. 1',
+    gedung: 'Lab Komputer & STI Gedung L FT',
+    ruangRawan: 'Lab STI Lt. 2 & Ruang Server',
     values: { ac: 8, listrik: 8, multimedia: 5, plumbing: 4, furniture: 4 }
   },
   {
-    gedung: 'Gedung Sertifikasi Guru',
-    ruangRawan: 'R. Rapat 301 & Lab Jaringan',
+    gedung: 'Musholla & Area Parkir FT UNJ',
+    ruangRawan: 'Area Wudhu & Gerbang Parkir FT',
     values: { ac: 5, listrik: 6, multimedia: 4, plumbing: 6, furniture: 3 }
   }
 ];

@@ -39,7 +39,7 @@ export default function SignInViewPage({ previewMode = false }: { previewMode?: 
               &ldquo;Layanan terpadu pelaporan dan pemeliharaan fasilitas sarana prasarana pembelajaran Universitas Negeri Jakarta.&rdquo;
             </p>
             <footer className='text-sidebar-foreground/70 text-sm'>
-              Biro Pengelolaan Umum (BPU) UNJ
+              Subbagian Umum & Sarana Prasarana FT UNJ
             </footer>
           </blockquote>
         </div>

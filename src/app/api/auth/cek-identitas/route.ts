@@ -5,34 +5,15 @@ import { prisma } from '@/lib/db';
 import { bentukNomorValid } from '@/lib/validasi-identitas';
 import { namaUntukPopup, bacaModeNamaPopup } from '@/lib/nama-tampil';
 import { getClientIp } from '@/lib/auth/rate-limiter';
+import { checkCekIdentitasRateLimit } from '@/lib/auth/cek-identitas-limiter';
 import { lookupPDDiktiMahasiswa } from '@/lib/pddikti';
-
-const ipRequests = new Map<string, { count: number; resetAt: number }>();
-
-export function resetCekIdentitasRateLimit(): void {
-  ipRequests.clear();
-}
-
-function checkRateLimit(ip: string, limit: number): boolean {
-  const now = Date.now();
-  const entry = ipRequests.get(ip);
-  if (!entry || now > entry.resetAt) {
-    ipRequests.set(ip, { count: 1, resetAt: now + 60_000 });
-    return true;
-  }
-  if (entry.count >= limit) {
-    return false;
-  }
-  entry.count += 1;
-  return true;
-}
 
 export async function GET(req: NextRequest) {
   try {
     const ip = getClientIp(req);
     const limit = Number(process.env.RATE_LIMIT_PER_MINUTE) || 20;
 
-    if (!checkRateLimit(ip, limit)) {
+    if (!checkCekIdentitasRateLimit(ip, limit)) {
       return NextResponse.json(
         { ok: false, kode: 'RATE_LIMIT', alasan: 'Terlalu banyak permintaan. Mohon tunggu 1 menit.' },
         { status: 429 }
