@@ -1,45 +1,37 @@
-// ============================================================
-// Route Handler — Products (list + create)
-// ============================================================
-// Used with Pattern 2 (Route Handlers + ORM) or Pattern 3 (BFF).
-//
-// Fullstack (ORM): Replace fakeProducts calls with your ORM
-//   const products = await db.query.products.findMany({ ... })
-//
-// BFF (proxy): Replace with fetch to your external backend
-//   const res = await fetch(`${BACKEND_URL}/products?${searchParams}`, {
-//     headers: { Authorization: `Bearer ${token}` }
-//   })
-//   return NextResponse.json(await res.json())
-//
-// Current: Mock (in-memory fake data for demo/prototyping)
-// ============================================================
-
-import { fakeProducts } from '@/constants/mock-api';
+import { getProducts, createProduct } from '@/features/products/api/service';
+import { getCurrentUser } from '@/lib/auth/server-session';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(request: NextRequest) {
-  const { searchParams } = request.nextUrl;
+  const actor = await getCurrentUser();
+  if (!actor) {
+    return NextResponse.json({ success: false, message: 'Sesi tidak valid.' }, { status: 401 });
+  }
+  if (actor.role !== 'super_admin' && actor.role !== 'pimpinan' && actor.role !== 'teknisi') {
+    return NextResponse.json({ success: false, message: 'Akses ditolak.' }, { status: 403 });
+  }
 
+  const { searchParams } = request.nextUrl;
   const page = Number(searchParams.get('page') ?? 1);
   const limit = Number(searchParams.get('limit') ?? 10);
   const categories = searchParams.get('categories') ?? undefined;
   const search = searchParams.get('search') ?? undefined;
   const sort = searchParams.get('sort') ?? undefined;
 
-  const data = await fakeProducts.getProducts({
-    page,
-    limit,
-    categories,
-    search,
-    sort
-  });
-
+  const data = await getProducts({ page, limit, categories, search, sort });
   return NextResponse.json(data);
 }
 
 export async function POST(request: NextRequest) {
+  const actor = await getCurrentUser();
+  if (!actor) {
+    return NextResponse.json({ success: false, message: 'Sesi tidak valid.' }, { status: 401 });
+  }
+  if (actor.role !== 'super_admin') {
+    return NextResponse.json({ success: false, message: 'Akses ditolak.' }, { status: 403 });
+  }
+
   const body = await request.json();
-  const data = await fakeProducts.createProduct(body);
+  const data = await createProduct(body);
   return NextResponse.json(data, { status: 201 });
 }

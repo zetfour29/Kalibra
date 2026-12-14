@@ -24,6 +24,8 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { deleteProductMutation } from '../../api/mutations';
+import { productKeys } from '../../api/queries';
+import { updateProduct } from '../../api/service';
 import type { Product } from '../../api/types';
 import type { UrgensiLaporan } from '@/constants/mock-api';
 import { TEKNISI_MASTER, type KetersediaanTeknisi } from '@/lib/mock/unj-fix';
@@ -31,7 +33,7 @@ import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 interface CellActionProps {
@@ -58,6 +60,7 @@ export function CellAction({ data }: CellActionProps) {
   const [selectedTeknisiId, setSelectedTeknisiId] = useState<string>(TEKNISI_MASTER[0].id);
   const [alasanPenolakan, setAlasanPenolakan] = useState<string>(data.alasanPenolakan || '');
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const deleteMutation = useMutation({
     ...deleteProductMutation,
@@ -77,7 +80,7 @@ export function CellAction({ data }: CellActionProps) {
     setAssignOpen(true);
   };
 
-  const handleConfirmAction = (e: React.FormEvent) => {
+  const handleConfirmAction = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (actionMode === 'reject') {
@@ -85,13 +88,18 @@ export function CellAction({ data }: CellActionProps) {
         toast.error('Harap isi alasan penolakan laporan terlebih dahulu.');
         return;
       }
-      Object.assign(data, {
-        prioritas: selectedUrgensi,
-        status: 'Ditolak',
-        alasanPenolakan: alasanPenolakan.trim()
-      });
-      setAssignOpen(false);
-      toast.success(`Laporan "${data.name}" ditolak dengan alasan yang telah dicatat.`);
+      try {
+        await updateProduct(data.id, {
+          prioritas: selectedUrgensi,
+          status: 'Ditolak',
+          alasanPenolakan: alasanPenolakan.trim()
+        });
+        await queryClient.invalidateQueries({ queryKey: productKeys.all });
+        setAssignOpen(false);
+        toast.success(`Laporan "${data.name}" ditolak dan disimpan ke database.`);
+      } catch {
+        toast.error('Gagal menyimpan penolakan laporan ke database.');
+      }
       return;
     }
 
@@ -105,15 +113,20 @@ export function CellAction({ data }: CellActionProps) {
       return;
     }
 
-    Object.assign(data, {
-      prioritas: selectedUrgensi,
-      status: 'Dalam Perbaikan',
-      teknisiNama: teknisi.nama
-    });
-    setAssignOpen(false);
-    toast.success(
-      `Laporan ditugaskan ke ${teknisi.nama} (Urgensi: ${selectedUrgensi}, Status: Dalam Perbaikan).`
-    );
+    try {
+      await updateProduct(data.id, {
+        prioritas: selectedUrgensi,
+        status: 'Dalam Perbaikan',
+        teknisiNama: teknisi.nama
+      });
+      await queryClient.invalidateQueries({ queryKey: productKeys.all });
+      setAssignOpen(false);
+      toast.success(
+        `Laporan ditugaskan ke ${teknisi.nama} (Urgensi: ${selectedUrgensi}, Status: Dalam Perbaikan).`
+      );
+    } catch {
+      toast.error('Gagal menyimpan penugasan teknisi ke database.');
+    }
   };
 
   return (

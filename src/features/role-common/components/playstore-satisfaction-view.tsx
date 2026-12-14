@@ -10,7 +10,8 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { getSystemMetrics } from '@/lib/laporan-stats';
-import { DAFTAR_GEDUNG } from '@/lib/mock/unj-fix';
+import { fetchLaporanList } from '@/lib/laporan-client';
+import { DAFTAR_GEDUNG, type LaporanItem } from '@/lib/mock/unj-fix';
 import { APP_NAME } from '@/lib/brand';
 
 interface PlaystoreSatisfactionViewProps {
@@ -36,7 +37,18 @@ function renderStars(rating: number, sizeClass = 'size-4') {
 }
 
 export default function PlaystoreSatisfactionView({ portalLabel }: PlaystoreSatisfactionViewProps) {
-  const metrics = React.useMemo(() => getSystemMetrics(), []);
+  const [reports, setReports] = React.useState<LaporanItem[]>([]);
+
+  React.useEffect(() => {
+    fetchLaporanList()
+      .then((list) => setReports(list))
+      .catch(() => {});
+  }, []);
+
+  const metrics = React.useMemo(
+    () => getSystemMetrics(reports.length > 0 ? reports : undefined),
+    [reports]
+  );
   const { satisfaction } = metrics;
 
   const [starFilter, setStarFilter] = React.useState<number | 'ALL'>('ALL');

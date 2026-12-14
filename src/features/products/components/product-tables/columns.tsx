@@ -11,6 +11,10 @@ import type { DataTableFeatures } from '@/lib/data-table-features';
 import { Icons } from '@/components/icons';
 import Image from 'next/image';
 import { toast } from 'sonner';
+import { useQueryClient } from '@tanstack/react-query';
+import { updateProduct } from '../../api/service';
+import { productKeys } from '../../api/queries';
+import { formatWaktuLaporWib } from '@/lib/format-waktu';
 import { CellAction } from './cell-action';
 import { CATEGORY_OPTIONS } from './options';
 
@@ -18,12 +22,19 @@ const URGENSI_OPTIONS: UrgensiLaporan[] = ['Rendah', 'Sedang', 'Tinggi', 'Darura
 
 function UrgensiSelectorCell({ item }: { item: Product }) {
   const [urgensi, setUrgensi] = React.useState<UrgensiLaporan>(item.prioritas || 'Sedang');
+  const queryClient = useQueryClient();
 
-  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  const handleChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
     const nextVal = e.target.value as UrgensiLaporan;
     setUrgensi(nextVal);
-    Object.assign(item, { prioritas: nextVal });
-    toast.success(`Tingkat urgensi "${item.name}" ditetapkan ke ${nextVal} oleh SuperAdmin.`);
+    try {
+      await updateProduct(item.id, { prioritas: nextVal });
+      await queryClient.invalidateQueries({ queryKey: productKeys.all });
+      toast.success(`Tingkat urgensi "${item.name}" ditetapkan ke ${nextVal} oleh SuperAdmin.`);
+    } catch {
+      setUrgensi(item.prioritas || 'Sedang');
+      toast.error('Gagal menyimpan perubahan tingkat urgensi ke database.');
+    }
   };
 
   return (
@@ -109,6 +120,15 @@ export const columns: ColumnDef<DataTableFeatures, Product>[] = [
     accessorKey: 'prioritas',
     header: 'TINGKAT URGENSI (ADMIN)',
     cell: ({ row }) => <UrgensiSelectorCell item={row.original} />
+  },
+  {
+    accessorKey: 'created_at',
+    header: 'WAKTU LAPOR',
+    cell: ({ row }) => (
+      <span className='text-xs text-muted-foreground whitespace-nowrap tabular-nums'>
+        {formatWaktuLaporWib(row.original.created_at)}
+      </span>
+    )
   },
   {
     accessorKey: 'price',

@@ -157,9 +157,19 @@ export async function POST(req: NextRequest) {
     });
 
     if (!emailResult.success) {
-      console.warn(
-        `[SEND_OTP_NOTICE] Resend belum bisa mengirim email ke ${targetEmail} (${emailResult.error}). Kode OTP tetap aktif di sistem: ${otpCode}`
-      );
+      if (process.env.NODE_ENV !== 'production') {
+        console.warn(
+          `[SEND_OTP_NOTICE] Resend belum bisa mengirim email ke ${maskEmail(targetEmail)} (${emailResult.error}).`
+        );
+      } else {
+        return NextResponse.json(
+          {
+            status: 'error',
+            message: 'Layanan pengiriman email OTP sedang mengalami gangguan. Silakan coba lagi beberapa saat.'
+          },
+          { status: 503 }
+        );
+      }
     }
 
     const infoText = `Kode OTP 6 digit telah dikirim ke ${maskEmail(targetEmail)}. Silakan periksa kotak masuk atau spam email Anda.`;
@@ -168,10 +178,8 @@ export async function POST(req: NextRequest) {
       status: 'success',
       message: infoText,
       data: {
-        email: targetEmail,
-        sentTo: targetEmail,
         maskedEmail: maskEmail(targetEmail),
-        ...(process.env.NODE_ENV !== 'production' || !emailResult.success ? { demoOtp: otpCode } : {})
+        ...(process.env.NODE_ENV !== 'production' ? { demoOtp: otpCode } : {})
       }
     });
   } catch (error: any) {

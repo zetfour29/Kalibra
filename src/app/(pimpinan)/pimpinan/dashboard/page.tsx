@@ -16,6 +16,8 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Icons } from '@/components/icons';
 import { getSystemMetrics } from '@/lib/laporan-stats';
+import { fetchLaporanList } from '@/lib/laporan-client';
+import type { LaporanItem } from '@/lib/mock/unj-fix';
 import {
   PimpinanBarGraph,
   PimpinanKategoriChart,
@@ -24,39 +26,51 @@ import {
 } from './components/pimpinan-charts';
 
 export default function PimpinanDashboardPage() {
-  const { satisfaction } = React.useMemo(() => getSystemMetrics(), []);
+  const [reports, setReports] = React.useState<LaporanItem[]>([]);
+
+  React.useEffect(() => {
+    fetchLaporanList()
+      .then((list) => setReports(list))
+      .catch(() => {});
+  }, []);
+
+  const metrics = React.useMemo(
+    () => getSystemMetrics(reports.length > 0 ? reports : undefined),
+    [reports]
+  );
+  const { satisfaction } = metrics;
 
   const summaryCards = [
     {
       desc: 'Total Laporan',
-      val: '248',
+      val: String(metrics.totalLaporan),
       badge: (
         <Badge variant='outline'>
           <Icons.trendingUp className='mr-1 size-3' />
-          +12.5%
+          Live DB
         </Badge>
       ),
-      footer: 'Akumulasi laporan semester berjalan'
+      footer: 'Akumulasi laporan tersimpan di database'
     },
     {
       desc: 'Menunggu Penugasan',
-      val: '18',
+      val: String(metrics.menungguCount),
       badge: <Badge variant='secondary'>Antrean</Badge>,
       footer: 'Verifikasi & disposisi teknisi Sarpras FT UNJ'
     },
     {
       desc: 'Sedang Diproses',
-      val: '42',
+      val: String(metrics.diprosesCount),
       badge: <Badge variant='outline'>Dikerjakan</Badge>,
       footer: 'Penanganan aktif di lapangan'
     },
     {
       desc: 'Telah Selesai',
-      val: '188',
+      val: String(metrics.selesaiCount),
       badge: (
         <Badge variant='default'>
           <Icons.check className='mr-1 size-3' />
-          75.8%
+          {metrics.selesaiPercentage}%
         </Badge>
       ),
       footer: 'Fasilitas berfungsi normal kembali'

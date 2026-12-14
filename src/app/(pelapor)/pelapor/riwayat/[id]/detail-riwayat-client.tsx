@@ -15,7 +15,8 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Icons } from '@/components/icons';
 import { StatusBadge } from '@/features/role-common/components/status-badge';
-import { MOCK_LAPORAN, LaporanItem } from '@/lib/mock/unj-fix';
+import { LaporanItem } from '@/lib/mock/unj-fix';
+import { fetchLaporanById } from '@/lib/laporan-client';
 import { APP_NAME } from '@/lib/brand';
 import { toast } from 'sonner';
 
@@ -46,12 +47,20 @@ function handlePrint() {
 export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
   const [copied, setCopied] = React.useState(false);
   const [photoZoom, setPhotoZoom] = React.useState(false);
+  const [report, setReport] = React.useState<LaporanItem | null | undefined>(undefined);
 
-  // Cari data laporan berdasarkan ID
-  const report: LaporanItem | undefined = React.useMemo(() => {
-    return MOCK_LAPORAN.find(
-      (item) => item.id.toLowerCase() === id.toLowerCase()
-    );
+  React.useEffect(() => {
+    let active = true;
+    fetchLaporanById(id)
+      .then((item) => {
+        if (active) setReport(item);
+      })
+      .catch(() => {
+        if (active) setReport(null);
+      });
+    return () => {
+      active = false;
+    };
   }, [id]);
 
   const handleCopyLink = () => {
@@ -69,6 +78,16 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
       toast.success(`ID Laporan ${report.id} disalin!`);
     }
   };
+
+  if (report === undefined) {
+    return (
+      <PageContainer>
+        <div className='flex flex-1 items-center justify-center py-20 text-sm text-muted-foreground'>
+          Memuat detail tiket laporan dari database...
+        </div>
+      </PageContainer>
+    );
+  }
 
   // State jika ID laporan tidak ditemukan
   if (!report) {

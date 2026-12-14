@@ -59,28 +59,78 @@ export async function POST(req: NextRequest) {
     }
 
     const now = Date.now();
+    const isMaskedEmail = email.includes('*');
 
-    // 1. Ekstrak digit NIM jika ada untuk verifikasi token yang fleksibel
-    const nimMatch = (nomor || email).match(/\d{8,18}/);
+    // 1. Cari pengguna target di tabel User terlebih dahulu
+    const nimMatch = (nomor || (!isMaskedEmail ? email : '')).match(/\d{8,18}/);
     const extractedNim = nimMatch ? nimMatch[0] : null;
 
-    const tokenSearchEmails = Array.from(
+    const userSearchConditions: any[] = [];
+    if (nomor) {
+      userSearchConditions.push(
+        { nomor_identitas: nomor },
+        { email: `${nomor}@mhs.unj.ac.id` },
+        { email: `${nomor}@unj.ac.id` }
+      );
+    }
+    if (email && !isMaskedEmail) {
+      userSearchConditions.push({ email }, { nomor_identitas: email });
+    }
+    if (extractedNim) {
+      userSearchConditions.push(
+        { nomor_identitas: extractedNim },
+        { email: `${extractedNim}@mhs.unj.ac.id` },
+        { email: `${extractedNim}@unj.ac.id` }
+      );
+    }
+
+    if (userSearchConditions.length === 0) {
+      return NextResponse.json(
+        { status: 'error', message: 'Identitas akun tidak valid.' },
+        { status: 400 }
+      );
+    }
+
+    const user = await prisma.user.findFirst({
+      where: {
+        OR: userSearchConditions
+      }
+    });
+
+    if (!user) {
+      return NextResponse.json(
+        {
+          status: 'error',
+          message:
+            'Akun belum terdaftar di sistem KALIBRA. Silakan lakukan registrasi akun terlebih dahulu.'
+        },
+        { status: 400 }
+      );
+    }
+
+    // Pastikan jika client mengirim email tidak tersensor, email cocok dengan user target
+    if (email && !isMaskedEmail && email.includes('@') && email !== user.email.toLowerCase()) {
+      return NextResponse.json(
+        { status: 'error', message: 'Identitas email tidak cocok dengan akun terdaftar.' },
+        { status: 400 }
+      );
+    }
+
+    // 2. Verifikasi kecocokan OTP HANYA terhadap identitas resmi milik user target (cegah cross-account takeover)
+    const userOwnedTokenKeys = Array.from(
       new Set(
         [
-          email,
-          nomor,
-          nomor ? `${nomor}@mhs.unj.ac.id` : null,
-          nomor ? `${nomor}@unj.ac.id` : null,
-          extractedNim ? `${extractedNim}@mhs.unj.ac.id` : null,
-          extractedNim ? `${extractedNim}@unj.ac.id` : null
+          user.email.toLowerCase(),
+          user.nomor_identitas,
+          user.nomor_identitas ? `${user.nomor_identitas}@mhs.unj.ac.id` : null,
+          user.nomor_identitas ? `${user.nomor_identitas}@unj.ac.id` : null
         ].filter(Boolean) as string[]
       )
     );
 
-    // 2. Verifikasi kecocokan OTP di tabel database & pastikan belum expired
     const tokenRecord = await prisma.passwordResetToken.findFirst({
       where: {
-        email: { in: tokenSearchEmails },
+        email: { in: userOwnedTokenKeys },
         otp_code: otp,
         expires_at: { gt: BigInt(now) }
       }
@@ -93,48 +143,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 3. Cari pengguna di tabel User berdasarkan email atau NIM
-    const userSearchConditions: any[] = [
-      { email },
-      { nomor_identitas: email },
-      { email: `${email}@mhs.unj.ac.id` },
-      { email: `${email}@unj.ac.id` }
-    ];
-
-    if (extractedNim) {
-      userSearchConditions.push(
-        { nomor_identitas: extractedNim },
-        { email: `${extractedNim}@mhs.unj.ac.id` },
-        { email: `${extractedNim}@unj.ac.id` }
-      );
-    }
-
-    const user = await prisma.user.findFirst({
-      where: {
-        OR: userSearchConditions
-      }
-    });
-
-    // Proteksi Keamanan: Hanya akun terdaftar yang dapat mengubah kata sandi
-    if (!user) {
-      return NextResponse.json(
-        {
-          status: 'error',
-          message:
-            'Akun belum terdaftar di sistem KALIBRA. Silakan lakukan registrasi akun terlebih dahulu.'
-        },
-        { status: 400 }
-      );
-    }
-
     const newHash = await hashPassword(password);
 
-    // 4. Perbarui kata sandi pengguna yang ditemukan
+    // 3. Perbarui kata sandi pengguna (JANGAN menimpa kolom email) & cabut sesi lama
     await prisma.user.update({
       where: { id: user.id },
       data: {
         password_hash: newHash,
-        email: email.includes('@') ? email : user.email,
         must_change_password: false,
         failed_login_count: 0,
         locked_until: null,
@@ -142,12 +157,14 @@ export async function POST(req: NextRequest) {
       }
     });
 
+    await prisma.session.deleteMany({
+      where: { user_id: user.id }
+    }).catch(() => {});
 
-
-    // 5. Hapus token OTP dari database (one-time use agar tidak bisa dipakai ulang)
+    // 4. Hapus token OTP dari database (one-time use)
     await prisma.passwordResetToken.deleteMany({
       where: {
-        email: { in: [...tokenSearchEmails, tokenRecord.email] }
+        email: { in: userOwnedTokenKeys }
       }
     });
 

@@ -3,22 +3,27 @@ export const runtime = 'nodejs';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getSystemMetrics } from '@/lib/laporan-stats';
+import { mapLaporanRowToItem } from '@/lib/laporan-db';
 
 export async function GET() {
-  const metrics = getSystemMetrics();
-
   let activeUsersCount = 0;
   let activeTeknisiCount = 0;
   let dbConnected = false;
+  let metrics = getSystemMetrics();
 
   try {
-    const [usersCount, teknisiCount] = await Promise.all([
+    const [usersCount, teknisiCount, laporanRows] = await Promise.all([
       prisma.user.count({ where: { status: 'aktif' } }),
-      prisma.user.count({ where: { role: 'teknisi', status: 'aktif' } })
+      prisma.user.count({ where: { role: 'teknisi', status: 'aktif' } }),
+      prisma.laporan.findMany({ orderBy: { created_at: 'desc' } })
     ]);
     activeUsersCount = usersCount;
     activeTeknisiCount = teknisiCount;
     dbConnected = true;
+
+    if (laporanRows.length > 0) {
+      metrics = getSystemMetrics(laporanRows.map(mapLaporanRowToItem));
+    }
   } catch {
     // Fallback deterministik jika DB sedang tidak terjangkau
     dbConnected = false;

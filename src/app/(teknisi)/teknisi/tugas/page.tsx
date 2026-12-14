@@ -33,7 +33,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Icons } from '@/components/icons';
-import { MOCK_LAPORAN, LaporanItem, StatusLaporan } from '@/lib/mock/unj-fix';
+import { LaporanItem, StatusLaporan } from '@/lib/mock/unj-fix';
+import { fetchLaporanList, updateLaporanApi } from '@/lib/laporan-client';
 import ReportDetailDialog from '@/features/role-common/components/report-detail-dialog';
 import { StatusBadge } from '@/features/role-common/components/status-badge';
 import { toast } from 'sonner';
@@ -43,9 +44,24 @@ function renderStatusBadge(status: StatusLaporan) {
 }
 
 export default function LaporanDitugaskanPage() {
-  const [tasks, setTasks] = React.useState<LaporanItem[]>(() =>
-    MOCK_LAPORAN.filter((l) => l.teknisiNama.includes('Budi Santoso') || l.status === 'Menunggu')
-  );
+  const [tasks, setTasks] = React.useState<LaporanItem[]>([]);
+
+  React.useEffect(() => {
+    fetchLaporanList()
+      .then((list) =>
+        setTasks(
+          list.filter(
+            (l) =>
+              l.teknisiNama.includes('Budi Santoso') ||
+              l.status === 'Menunggu' ||
+              l.status === 'Dalam Perbaikan' ||
+              l.status === 'Menunggu Persetujuan' ||
+              l.status === 'Selesai'
+          )
+        )
+      )
+      .catch(() => {});
+  }, []);
 
   const [search, setSearch] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<string>('ALL');
@@ -138,7 +154,7 @@ export default function LaporanDitugaskanPage() {
     setUpdateOpen(true);
   };
 
-  const handleSaveStatus = (e: React.FormEvent) => {
+  const handleSaveStatus = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!updateReport) return;
 
@@ -153,32 +169,27 @@ export default function LaporanDitugaskanPage() {
       return;
     }
 
+    const finalCatatan =
+      catatan ||
+      (finalStatus === 'Menunggu Persetujuan'
+        ? 'Perbaikan telah dilaksanakan dan foto bukti diunggah. Menunggu ACC Pimpinan.'
+        : 'Dalam penanganan teknisi di lapangan.');
+
     setUpdating(true);
-    setTimeout(() => {
-      setTasks((prev) =>
-        prev.map((t) =>
-          t.id === updateReport.id
-            ? {
-                ...t,
-                status: finalStatus,
-                catatanTeknisi:
-                  catatan ||
-                  (finalStatus === 'Menunggu Persetujuan'
-                    ? 'Perbaikan telah dilaksanakan dan foto bukti diunggah. Menunggu ACC Pimpinan.'
-                    : 'Dalam penanganan teknisi di lapangan.'),
-                fotoPengerjaanUrl: fotoPengerjaanPreview || t.fotoPengerjaanUrl
-              }
-            : t
-        )
-      );
-      setUpdating(false);
+    try {
+      const updated = await updateLaporanApi(updateReport.id, {
+        status: finalStatus,
+        catatanTeknisi: finalCatatan,
+        fotoPengerjaanUrl: fotoPengerjaanPreview || updateReport.fotoPengerjaanUrl
+      });
+      setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
       setUpdateOpen(false);
-      toast.success(
-        finalStatus === 'Menunggu Persetujuan'
-          ? 'Bukti perbaikan tersimpan. Status diubah menjadi Menunggu Persetujuan Pimpinan.'
-          : 'Status laporan diperbarui ke Dalam Perbaikan.'
-      );
-    }, 400);
+      toast.success(`Status laporan ${updated.id} berhasil disimpan ke database!`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal memperbarui status laporan.');
+    } finally {
+      setUpdating(false);
+    }
   };
 
   return (

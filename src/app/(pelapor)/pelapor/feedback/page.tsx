@@ -17,7 +17,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Icons } from '@/components/icons';
-import { MOCK_LAPORAN, LaporanItem } from '@/lib/mock/unj-fix';
+import { LaporanItem } from '@/lib/mock/unj-fix';
+import { fetchLaporanList, updateLaporanApi } from '@/lib/laporan-client';
 import PeekRating from '@/components/ui/PeekRating';
 import { toast } from 'sonner';
 
@@ -44,46 +45,48 @@ const QUICK_ASPECTS = [
 ];
 
 export default function PelaporFeedbackPage() {
-  // Laporan selesai milik Ahmad Fauzi
-  const [reports, setReports] = React.useState<LaporanItem[]>(() =>
-    MOCK_LAPORAN.filter((l) => l.pelaporNama.includes('Ahmad Fauzi'))
-  );
+  const [reports, setReports] = React.useState<LaporanItem[]>([]);
+  const [feedbacks, setFeedbacks] = React.useState<FeedbackItem[]>([]);
 
   const completedReports = React.useMemo(
     () => reports.filter((r) => r.status === 'Selesai'),
     [reports]
   );
 
-  // Initial feedbacks extracted from completed reports
-  const [feedbacks, setFeedbacks] = React.useState<FeedbackItem[]>(() => {
-    const list: FeedbackItem[] = [];
-    completedReports.forEach((r) => {
-      if (r.feedback) {
-        list.push({
-          id: `FDB-${r.id}`,
-          reportId: r.id,
-          reportJudul: r.judul,
-          kategori: r.kategori,
-          lokasi: r.lokasi,
-          teknisiNama: r.teknisiNama || 'Tim Teknisi Sarpras FT UNJ',
-          rating: r.feedback.rating,
-          komentar: r.feedback.komentar,
-          tanggal: r.feedback.tanggal,
-          tags: ['Penanganan Rapi', 'Fasilitas Berfungsi Normal']
-        });
-      }
-    });
-    return list;
-  });
-
   const [activeTab, setActiveTab] = React.useState<string>('form');
-  const [selectedReportId, setSelectedReportId] = React.useState<string>(
-    completedReports[0]?.id || 'GENERAL'
-  );
+  const [selectedReportId, setSelectedReportId] = React.useState<string>('GENERAL');
   const [rating, setRating] = React.useState<number>(5);
   const [komentar, setKomentar] = React.useState<string>('');
   const [selectedTags, setSelectedTags] = React.useState<string[]>(['Respon Cepat', 'Fasilitas Berfungsi Normal']);
   const [isSubmitting, setIsSubmitting] = React.useState<boolean>(false);
+
+  React.useEffect(() => {
+    fetchLaporanList({ mine: true })
+      .then((list) => (list.length > 0 ? list : fetchLaporanList()))
+      .then((loaded) => {
+        setReports(loaded);
+        const done = loaded.filter((r) => r.status === 'Selesai');
+        if (done.length > 0) {
+          setSelectedReportId(done[0].id);
+        }
+        const initialFeedbacks: FeedbackItem[] = done
+          .filter((r) => Boolean(r.feedback))
+          .map((r) => ({
+            id: `FDB-${r.id}`,
+            reportId: r.id,
+            reportJudul: r.judul,
+            kategori: r.kategori,
+            lokasi: r.lokasi,
+            teknisiNama: r.teknisiNama || 'Tim Teknisi Sarpras FT UNJ',
+            rating: r.feedback!.rating,
+            komentar: r.feedback!.komentar,
+            tanggal: r.feedback!.tanggal,
+            tags: ['Penanganan Rapi', 'Fasilitas Berfungsi Normal']
+          }));
+        setFeedbacks(initialFeedbacks);
+      })
+      .catch(() => {});
+  }, []);
 
   const selectedReport = React.useMemo(
     () => completedReports.find((r) => r.id === selectedReportId),
@@ -110,7 +113,7 @@ export default function PelaporFeedbackPage() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!komentar.trim()) {
       toast.error('Mohon tuliskan sedikit masukan atau komentar Anda');
@@ -118,16 +121,24 @@ export default function PelaporFeedbackPage() {
     }
 
     setIsSubmitting(true);
-    setTimeout(() => {
+    try {
       const today = new Date().toISOString().split('T')[0];
+
+      if (selectedReport) {
+        const updated = await updateLaporanApi(selectedReport.id, {
+          feedback: { rating, komentar: komentar.trim() }
+        });
+        setReports((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+      }
+
       const targetJudul = selectedReport
         ? selectedReport.judul
         : 'Feedback Umum Pelayanan Fasilitas Sarpras FT UNJ';
       const targetKategori = selectedReport ? selectedReport.kategori : 'Umum';
       const targetLokasi = selectedReport ? selectedReport.lokasi : 'Kampus UNJ';
-      const targetTeknisi = selectedReport?.teknisiNama || 'Subbagian Umum & Sarana Prasarana FT UNJ UNJ';
+      const targetTeknisi =
+        selectedReport?.teknisiNama || 'Subbagian Umum & Sarana Prasarana FT UNJ';
 
-      // Update feedbacks state
       setFeedbacks((prev) => {
         const filtered = prev.filter((f) => f.reportId !== selectedReportId);
         return [
@@ -139,7 +150,7 @@ export default function PelaporFeedbackPage() {
             lokasi: targetLokasi,
             teknisiNama: targetTeknisi,
             rating,
-            komentar,
+            komentar: komentar.trim(),
             tanggal: today,
             tags: selectedTags
           },
@@ -147,28 +158,13 @@ export default function PelaporFeedbackPage() {
         ];
       });
 
-      // Update mock report feedback if tied to a specific report
-      if (selectedReport) {
-        setReports((prev) =>
-          prev.map((r) =>
-            r.id === selectedReport.id
-              ? {
-                  ...r,
-                  feedback: {
-                    rating,
-                    komentar,
-                    tanggal: today
-                  }
-                }
-              : r
-          )
-        );
-      }
-
-      setIsSubmitting(false);
-      toast.success('Terima kasih! Feedback Anda berhasil dikirim');
+      toast.success('Terima kasih! Feedback Anda berhasil disimpan ke database.');
       setActiveTab('history');
-    }, 450);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal menyimpan feedback ke database.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const averageRating = React.useMemo(() => {

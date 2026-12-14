@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Icons } from '@/components/icons';
 import { DAFTAR_GEDUNG, DAFTAR_KATEGORI, GedungKampus, KategoriLaporan } from '@/lib/mock/unj-fix';
+import { createLaporanApi } from '@/lib/laporan-client';
 import { toast } from 'sonner';
 import { sanitizeInput } from '@/lib/security';
 
@@ -68,12 +69,13 @@ export default function BuatLaporanPage() {
     setFileName(safeName);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const cleanJudul = sanitizeInput(judul);
     const cleanRuang = sanitizeInput(ruang);
     const cleanDeskripsi = sanitizeInput(deskripsi);
+    const cleanLantai = sanitizeInput(lantai);
 
     if (!cleanJudul.trim() || !cleanRuang.trim() || !cleanDeskripsi.trim() || !prioritas) {
       toast.error('Harap lengkapi judul, tingkat urgensi, ruangan, dan deskripsi kerusakan.');
@@ -81,14 +83,27 @@ export default function BuatLaporanPage() {
     }
 
     setLoading(true);
-
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      const created = await createLaporanApi({
+        judul: cleanJudul.trim(),
+        kategori,
+        gedung,
+        lantai: cleanLantai.trim() || undefined,
+        ruang: cleanRuang.trim(),
+        deskripsi: cleanDeskripsi.trim(),
+        prioritas
+      });
       toast.success(
-        'Laporan berhasil dikirim! Tim teknisi Sarpras FT UNJ akan segera menindaklanjuti.'
+        `Laporan ${created.id} berhasil disimpan ke database! Tim teknisi Sarpras FT UNJ akan segera menindaklanjuti.`
       );
       router.push('/pelapor/riwayat');
-    }, 800);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : 'Gagal mengirim laporan ke database. Coba lagi.'
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

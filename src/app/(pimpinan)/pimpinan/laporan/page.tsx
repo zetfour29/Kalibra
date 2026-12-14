@@ -34,12 +34,12 @@ import {
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Icons } from '@/components/icons';
 import {
-  MOCK_LAPORAN,
   LaporanItem,
   StatusLaporan,
   DAFTAR_GEDUNG,
   DAFTAR_KATEGORI
 } from '@/lib/mock/unj-fix';
+import { fetchLaporanList, updateLaporanApi } from '@/lib/laporan-client';
 import ReportDetailDialog from '@/features/role-common/components/report-detail-dialog';
 import { StatusBadge } from '@/features/role-common/components/status-badge';
 import { toast } from 'sonner';
@@ -59,7 +59,13 @@ const handlePrint = () => {
 };
 
 export default function PimpinanLaporanPage() {
-  const [reports, setReports] = React.useState<LaporanItem[]>(() => MOCK_LAPORAN);
+  const [reports, setReports] = React.useState<LaporanItem[]>([]);
+
+  React.useEffect(() => {
+    fetchLaporanList()
+      .then((list) => setReports(list))
+      .catch(() => {});
+  }, []);
 
   // Filters
   const [search, setSearch] = React.useState('');
@@ -121,35 +127,25 @@ export default function PimpinanLaporanPage() {
     setDetailOpen(true);
   };
 
-  // Pimpinan Status Decision Handler
-  const handleUpdateStatusPimpinan = (
+  // Pimpinan Status Decision Handler (Persisted to Supabase PostgreSQL)
+  const handleUpdateStatusPimpinan = async (
     reportId: string,
     newStatus: StatusLaporan,
     catatanPimpinan?: string
   ) => {
-    setReports((prev) =>
-      prev.map((item) =>
-        item.id === reportId
-          ? {
-              ...item,
-              status: newStatus,
-              catatanPimpinan: catatanPimpinan !== undefined ? catatanPimpinan : item.catatanPimpinan
-            }
-          : item
-      )
-    );
-    setSelectedReport((prev) =>
-      prev && prev.id === reportId
-        ? {
-            ...prev,
-            status: newStatus,
-            catatanPimpinan: catatanPimpinan !== undefined ? catatanPimpinan : prev.catatanPimpinan
-          }
-        : prev
-    );
-    toast.success(
-      `Status laporan ${reportId} berhasil diubah menjadi "${newStatus}" oleh Pimpinan`
-    );
+    try {
+      const updated = await updateLaporanApi(reportId, {
+        status: newStatus,
+        catatanPimpinan
+      });
+      setReports((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+      setSelectedReport((prev) => (prev && prev.id === updated.id ? updated : prev));
+      toast.success(
+        `Status laporan ${reportId} berhasil diubah menjadi "${newStatus}" dan disimpan ke database.`
+      );
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal memperbarui status laporan.');
+    }
   };
 
   const handleQuickStatusChange = (

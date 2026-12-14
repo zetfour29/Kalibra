@@ -27,6 +27,8 @@ model User {
   created_at           BigInt
   updated_at           BigInt
   sessions             Session[]
+  laporan_dibuat       Laporan[] @relation("LaporanPelapor")
+  laporan_ditangani    Laporan[] @relation("LaporanTeknisi")
 
   @@map("users")
 }
@@ -76,4 +78,44 @@ model PasswordResetToken {
 
   @@index([email])
   @@map("password_reset_tokens")
+}
+
+model Laporan {
+  id                  String  @id
+  seq_id              Int     @unique @default(autoincrement())
+  judul               String
+  kategori            String
+  gedung              String
+  lantai              String?
+  ruang               String
+  lokasi              String
+  deskripsi           String
+  pelapor_id          String?
+  pelapor             User?   @relation("LaporanPelapor", fields: [pelapor_id], references: [id], onDelete: SetNull)
+  pelapor_nama        String
+  pelapor_email       String
+  pelapor_telepon     String  @default("-")
+  teknisi_id          String?
+  teknisi             User?   @relation("LaporanTeknisi", fields: [teknisi_id], references: [id], onDelete: SetNull)
+  teknisi_nama        String  @default("Belum ditugaskan")
+  status              String  @default("Menunggu")
+  prioritas           String  @default("Sedang")
+  tanggal             String
+  foto_url            String?
+  foto_pengerjaan_url String?
+  catatan_teknisi     String?
+  catatan_pimpinan    String?
+  alasan_penolakan    String?
+  feedback_rating     Int?
+  feedback_komentar   String?
+  feedback_tanggal    String?
+  created_at          BigInt
+  updated_at          BigInt
+
+  @@index([status])
+  @@index([kategori])
+  @@index([pelapor_id])
+  @@index([teknisi_id])
+  @@index([created_at])
+  @@map("laporan")
 }

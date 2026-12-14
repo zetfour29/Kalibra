@@ -7,15 +7,21 @@ import { prisma } from '../db';
  * untuk mencegah bypass rate limiting melalui pemalsuan header X-Forwarded-For.
  */
 export function getClientIp(req: { headers: { get: (name: string) => string | null } }): string {
-  // 1. Cloudflare reverse-proxy header
-  const cfIp = req.headers.get('cf-connecting-ip')?.trim();
-  if (cfIp && isValidIpFormat(cfIp)) return cfIp;
+  // 1. Vercel trusted edge header (tidak bisa dipalsukan oleh klien pada deployment Vercel)
+  const vercelIp = req.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim();
+  if (vercelIp && isValidIpFormat(vercelIp)) return vercelIp;
 
-  // 2. Nginx / Standard Reverse Proxy
+  // 2. Cloudflare header hanya dipercaya jika TRUST_CLOUDFLARE_HEADERS=true
+  if (process.env.TRUST_CLOUDFLARE_HEADERS === 'true') {
+    const cfIp = req.headers.get('cf-connecting-ip')?.trim();
+    if (cfIp && isValidIpFormat(cfIp)) return cfIp;
+  }
+
+  // 3. Nginx / Standard Reverse Proxy
   const realIp = req.headers.get('x-real-ip')?.trim();
   if (realIp && isValidIpFormat(realIp)) return realIp;
 
-  // 3. Fallback X-Forwarded-For (ambil IP pertama)
+  // 4. Fallback X-Forwarded-For (ambil IP pertama yang valid)
   const forwarded = req.headers.get('x-forwarded-for');
   if (forwarded) {
     const candidate = forwarded.split(',')[0].trim();

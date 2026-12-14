@@ -1,45 +1,37 @@
-// ============================================================
-// Route Handler — Users (list + create)
-// ============================================================
-// Used with Pattern 2 (Route Handlers + ORM) or Pattern 3 (BFF).
-//
-// Fullstack (ORM): Replace fakeUsers calls with your ORM
-//   const users = await db.query.users.findMany({ ... })
-//
-// BFF (proxy): Replace with fetch to your external backend
-//   const res = await fetch(`${BACKEND_URL}/users?${searchParams}`, {
-//     headers: { Authorization: `Bearer ${token}` }
-//   })
-//   return NextResponse.json(await res.json())
-//
-// Current: Mock (in-memory fake data for demo/prototyping)
-// ============================================================
-
-import { fakeUsers } from '@/constants/mock-api-users';
+import { getUsers, createUser } from '@/features/users/api/service';
+import { getCurrentUser } from '@/lib/auth/server-session';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(request: NextRequest) {
-  const { searchParams } = request.nextUrl;
+  const actor = await getCurrentUser();
+  if (!actor) {
+    return NextResponse.json({ success: false, message: 'Sesi tidak valid.' }, { status: 401 });
+  }
+  if (actor.role !== 'super_admin') {
+    return NextResponse.json({ success: false, message: 'Akses ditolak.' }, { status: 403 });
+  }
 
+  const { searchParams } = request.nextUrl;
   const page = Number(searchParams.get('page') ?? 1);
   const limit = Number(searchParams.get('limit') ?? 10);
   const roles = searchParams.get('roles') ?? undefined;
   const search = searchParams.get('search') ?? undefined;
   const sort = searchParams.get('sort') ?? undefined;
 
-  const data = await fakeUsers.getUsers({
-    page,
-    limit,
-    roles,
-    search,
-    sort
-  });
-
+  const data = await getUsers({ page, limit, roles, search, sort });
   return NextResponse.json(data);
 }
 
 export async function POST(request: NextRequest) {
+  const actor = await getCurrentUser();
+  if (!actor) {
+    return NextResponse.json({ success: false, message: 'Sesi tidak valid.' }, { status: 401 });
+  }
+  if (actor.role !== 'super_admin') {
+    return NextResponse.json({ success: false, message: 'Akses ditolak.' }, { status: 403 });
+  }
+
   const body = await request.json();
-  const data = await fakeUsers.createUser(body);
+  const data = await createUser(body);
   return NextResponse.json(data, { status: 201 });
 }

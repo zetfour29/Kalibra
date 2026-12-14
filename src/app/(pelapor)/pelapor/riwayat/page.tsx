@@ -21,7 +21,8 @@ import {
   TableRow
 } from '@/components/ui/table';
 import { Icons } from '@/components/icons';
-import { MOCK_LAPORAN, LaporanItem, StatusLaporan } from '@/lib/mock/unj-fix';
+import { LaporanItem, StatusLaporan } from '@/lib/mock/unj-fix';
+import { fetchLaporanList } from '@/lib/laporan-client';
 import { StatusBadge } from '@/features/role-common/components/status-badge';
 
 function renderStatusBadge(status: StatusLaporan) {
@@ -35,9 +36,19 @@ function handleOpenDetailInNewTab(id: string) {
 }
 
 export default function RiwayatLaporanPage() {
-  const [reports] = React.useState<LaporanItem[]>(() =>
-    MOCK_LAPORAN.filter((l) => l.pelaporNama.includes('Ahmad Fauzi'))
-  );
+  const [reports, setReports] = React.useState<LaporanItem[]>([]);
+
+  React.useEffect(() => {
+    fetchLaporanList({ mine: true })
+      .then((list) => {
+        if (list.length > 0) {
+          setReports(list);
+        } else {
+          return fetchLaporanList().then((all) => setReports(all));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const [search, setSearch] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<string>('ALL');

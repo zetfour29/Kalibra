@@ -110,39 +110,44 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 4. Verifikasi Kode OTP (bila dikirimkan dari alur pendaftaran ber-OTP)
+    // 4. Verifikasi Kode OTP WAJIB (cegah bypass registrasi tanpa verifikasi kepemilikan email)
     const rawOtp = typeof body.otp === 'string' ? body.otp.trim() : '';
-    if (rawOtp) {
-      const now = Date.now();
-      const tokenKeys = [`reg:${email}`];
-      if (body.sentTo && typeof body.sentTo === 'string') {
-        tokenKeys.push(`reg:${body.sentTo.trim().toLowerCase()}`);
-      }
-
-      const validToken = await prisma.passwordResetToken.findFirst({
-        where: {
-          email: { in: tokenKeys },
-          otp_code: rawOtp,
-          expires_at: { gt: BigInt(now) }
-        }
-      });
-
-      if (!validToken) {
-        return NextResponse.json(
-          {
-            ok: false,
-            kode: 'OTP_INVALID',
-            alasan: 'Kode OTP verifikasi salah atau sudah kedaluwarsa. Silakan periksa kembali email Anda.'
-          },
-          { status: 422 }
-        );
-      }
-
-      // Hapus token setelah berhasil diverifikasi
-      await prisma.passwordResetToken.deleteMany({
-        where: { email: { in: tokenKeys } }
-      }).catch(() => {});
+    if (!rawOtp || !/^\d{6}$/.test(rawOtp)) {
+      return NextResponse.json(
+        {
+          ok: false,
+          kode: 'OTP_WAJIB',
+          alasan: 'Kode OTP verifikasi 6 digit wajib diisi untuk menyelesaikan pendaftaran.'
+        },
+        { status: 422 }
+      );
     }
+
+    const otpNow = Date.now();
+    const tokenKey = `reg:${email}`;
+    const validToken = await prisma.passwordResetToken.findFirst({
+      where: {
+        email: tokenKey,
+        otp_code: rawOtp,
+        expires_at: { gt: BigInt(otpNow) }
+      }
+    });
+
+    if (!validToken) {
+      return NextResponse.json(
+        {
+          ok: false,
+          kode: 'OTP_INVALID',
+          alasan: 'Kode OTP verifikasi salah atau sudah kedaluwarsa. Silakan periksa kembali email Anda.'
+        },
+        { status: 422 }
+      );
+    }
+
+    // Hapus token setelah berhasil diverifikasi (one-time use)
+    await prisma.passwordResetToken.deleteMany({
+      where: { email: tokenKey }
+    }).catch(() => {});
 
     const now = Date.now();
     const passwordHash = await hashPassword(password);

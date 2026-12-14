@@ -23,7 +23,8 @@ import {
   TableRow
 } from '@/components/ui/table';
 import { Icons } from '@/components/icons';
-import { MOCK_LAPORAN, LaporanItem } from '@/lib/mock/unj-fix';
+import { LaporanItem } from '@/lib/mock/unj-fix';
+import { fetchLaporanList } from '@/lib/laporan-client';
 import { getTeknisiSatisfaction } from '@/lib/laporan-stats';
 import ReportDetailDialog from '@/features/role-common/components/report-detail-dialog';
 import { StatusBadge } from '@/features/role-common/components/status-badge';
@@ -37,11 +38,25 @@ export default function TeknisiDashboardPage() {
   const [selectedReport, setSelectedReport] = React.useState<LaporanItem | null>(null);
   const [detailOpen, setDetailOpen] = React.useState(false);
 
-  // Filter laporan yang ditugaskan ke Teknisi (Budi Santoso) atau antrean umum
+  const [allReports, setAllReports] = React.useState<LaporanItem[]>([]);
+
+  React.useEffect(() => {
+    fetchLaporanList()
+      .then((list) => setAllReports(list))
+      .catch(() => {});
+  }, []);
+
+  // Filter laporan yang ditugaskan ke Teknisi atau antrean umum
   const myTasks = React.useMemo(
     () =>
-      MOCK_LAPORAN.filter((l) => l.teknisiNama.includes('Budi Santoso') || l.status === 'Menunggu'),
-    []
+      allReports.filter(
+        (l) =>
+          l.teknisiNama.includes('Budi Santoso') ||
+          l.status === 'Menunggu' ||
+          l.status === 'Dalam Perbaikan' ||
+          l.status === 'Menunggu Persetujuan'
+      ),
+    [allReports]
   );
 
   const ditugaskan = myTasks.filter((t) => t.status === 'Menunggu').length;
@@ -52,7 +67,10 @@ export default function TeknisiDashboardPage() {
       t.status === 'Menunggu Persetujuan'
   ).length;
   const selesai = myTasks.filter((t) => t.status === 'Selesai').length;
-  const ratingSummary = React.useMemo(() => getTeknisiSatisfaction('Budi Santoso'), []);
+  const ratingSummary = React.useMemo(
+    () => getTeknisiSatisfaction('Budi Santoso', allReports.length > 0 ? allReports : undefined),
+    [allReports]
+  );
 
   const handleRowClick = (item: LaporanItem) => {
     setSelectedReport(item);

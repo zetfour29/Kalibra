@@ -1,6 +1,13 @@
 export type Role = 'super_admin' | 'pimpinan' | 'pelapor' | 'teknisi';
 
-const SECRET = process.env.SESSION_SECRET || 'unj-fix-secret-key-production-ready-2026';
+function getSessionSecret(): string {
+  const secret = process.env.SESSION_SECRET;
+  if (secret && secret.length >= 16) return secret;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('SESSION_SECRET wajib dikonfigurasi di environment production (minimal 16 karakter).');
+  }
+  return 'unj-fix-dev-only-session-secret-local';
+}
 
 export interface TokenPayload {
   token: string;
@@ -15,7 +22,7 @@ async function getKey(): Promise<CryptoKey> {
   const enc = new TextEncoder();
   return crypto.subtle.importKey(
     'raw',
-    enc.encode(SECRET),
+    enc.encode(getSessionSecret()),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
     ['sign', 'verify']

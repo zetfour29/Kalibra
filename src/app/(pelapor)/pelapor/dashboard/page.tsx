@@ -23,7 +23,8 @@ import {
   TableRow
 } from '@/components/ui/table';
 import { Icons } from '@/components/icons';
-import { MOCK_LAPORAN, LaporanItem } from '@/lib/mock/unj-fix';
+import { LaporanItem } from '@/lib/mock/unj-fix';
+import { fetchLaporanList } from '@/lib/laporan-client';
 import ReportDetailDialog from '@/features/role-common/components/report-detail-dialog';
 import { StatusBadge } from '@/features/role-common/components/status-badge';
 
@@ -34,6 +35,7 @@ function renderStatusBadge(status: LaporanItem['status']) {
 export default function PelaporDashboardPage() {
   const [selectedReport, setSelectedReport] = React.useState<LaporanItem | null>(null);
   const [detailOpen, setDetailOpen] = React.useState(false);
+  const [myReports, setMyReports] = React.useState<LaporanItem[]>([]);
   const [user, setUser] = React.useState<{
     nama: string;
     email: string;
@@ -51,19 +53,25 @@ export default function PelaporDashboardPage() {
         }
       })
       .catch(() => {});
+
+    fetchLaporanList({ mine: true })
+      .then((list) => {
+        if (list.length > 0) {
+          setMyReports(list);
+        } else {
+          return fetchLaporanList().then((all) => setMyReports(all.slice(0, 5)));
+        }
+      })
+      .catch(() => {});
   }, []);
 
-  // Filter laporan milik pelapor ini berdasarkan nama login
-  const myReports = React.useMemo(() => {
-    if (!user?.nama) return MOCK_LAPORAN.filter((l) => l.pelaporNama.includes('Ahmad Fauzi'));
-    const matched = MOCK_LAPORAN.filter((l) =>
-      l.pelaporNama.toLowerCase().includes(user.nama.toLowerCase())
-    );
-    return matched.length > 0 ? matched : MOCK_LAPORAN.slice(0, 2);
-  }, [user]);
-
   const total = myReports.length;
-  const diproses = myReports.filter((l) => l.status === 'Diproses').length;
+  const diproses = myReports.filter(
+    (l) =>
+      l.status === 'Diproses' ||
+      l.status === 'Dalam Perbaikan' ||
+      l.status === 'Menunggu Persetujuan'
+  ).length;
   const selesai = myReports.filter((l) => l.status === 'Selesai').length;
 
   const handleRowClick = (item: LaporanItem) => {

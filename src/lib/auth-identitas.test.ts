@@ -405,12 +405,40 @@ describe('7. Registrasi Pengguna Manual (/api/auth/register)', () => {
     expect(data.kode).toBe('SUDAH_TERDAFTAR');
   });
 
-  it('sukses menyimpan nama hasil normalisasi kapitalisasi', async () => {
+  it('menolak registrasi langsung tanpa kode OTP (422 OTP_WAJIB)', async () => {
     (prisma.user.findFirst as any).mockResolvedValue(null);
+
+    const req = new NextRequest('http://localhost:3000/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({
+        jenis: 'NIM',
+        nomor: '1234525001',
+        nama: 'SITI NURHALIZA',
+        email: 'siti_1234525001@mhs.unj.ac.id',
+        password: 'Password123!',
+        password_confirmation: 'Password123!',
+      }),
+    });
+
+    const res = await registerHandler(req);
+    const data = await res.json();
+    expect(res.status).toBe(422);
+    expect(data.kode).toBe('OTP_WAJIB');
+  });
+
+  it('sukses menyimpan nama hasil normalisasi kapitalisasi dengan OTP valid', async () => {
+    (prisma.user.findFirst as any).mockResolvedValue(null);
+    (prisma.passwordResetToken.findFirst as any).mockResolvedValueOnce({
+      id: 'tok-norm-1',
+      email: 'reg:siti_1234525001@mhs.unj.ac.id',
+      otp_code: '654321',
+      expires_at: BigInt(Date.now() + 600_000),
+    });
     (prisma.user.create as any).mockResolvedValueOnce({
       id: 'new-user-123',
       nama: 'Siti Nurhaliza',
       nomor_identitas: '1234525001',
+      role: 'pelapor',
     });
 
     const req = new NextRequest('http://localhost:3000/api/auth/register', {
@@ -422,6 +450,7 @@ describe('7. Registrasi Pengguna Manual (/api/auth/register)', () => {
         email: 'siti_1234525001@mhs.unj.ac.id',
         password: 'Password123!',
         password_confirmation: 'Password123!',
+        otp: '654321',
       }),
     });
 
@@ -755,7 +784,14 @@ describe('9. Pengujian Kerentanan Keamanan (Security Audit Fixes)', () => {
     expect(res.status).toBe(200);
     expect(data.status).toBe('success');
     expect(data.data.maskedEmail).toContain('ko***1@mhs.unj.ac.id');
-    expect(data.data.email).toBe('korban_1519625001@mhs.unj.ac.id');
+    expect(data.data.email).toBeUndefined();
+    expect(prisma.passwordResetToken.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          email: 'korban_1519625001@mhs.unj.ac.id'
+        })
+      })
+    );
   });
 
   it('VULN-06: /api/auth/change-password menolak jika kata sandi saat ini tidak diisi', async () => {

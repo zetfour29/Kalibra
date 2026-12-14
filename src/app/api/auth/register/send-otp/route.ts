@@ -144,13 +144,25 @@ export async function POST(req: NextRequest) {
       nama
     });
 
-    // Logging di konsol server untuk memudahkan pengujian / demo kampus
-    console.log(`[REGISTER_OTP] Kode OTP Verifikasi Registrasi untuk ${email}: ${otpCode}`);
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`[REGISTER_OTP] Kode OTP Verifikasi Registrasi untuk ${maskEmail(email)}: ${otpCode}`);
+    }
 
     if (!emailResult.success) {
-      console.warn(
-        `[REGISTER_OTP_NOTICE] Resend belum bisa mengirim email ke ${email} (${emailResult.error}). Kode OTP tetap aktif di sistem: ${otpCode}`
-      );
+      if (process.env.NODE_ENV !== 'production') {
+        console.warn(
+          `[REGISTER_OTP_NOTICE] Resend belum bisa mengirim email ke ${maskEmail(email)} (${emailResult.error}).`
+        );
+      } else {
+        return NextResponse.json(
+          {
+            ok: false,
+            kode: 'EMAIL_SERVICE_UNAVAILABLE',
+            alasan: 'Layanan pengiriman email OTP sedang mengalami gangguan. Silakan coba lagi beberapa saat.'
+          },
+          { status: 503 }
+        );
+      }
     }
 
     const message = `Kode OTP verifikasi telah dikirim ke ${maskEmail(email)}. Silakan periksa kotak masuk atau spam email Anda.`;
@@ -163,8 +175,7 @@ export async function POST(req: NextRequest) {
         email,
         sentTo: email,
         maskedEmail: maskEmail(email),
-        // Untuk kemudahan pengujian / demo jika domain belum verified di Resend
-        ...(process.env.NODE_ENV !== 'production' || !emailResult.success ? { demoOtp: otpCode } : {})
+        ...(process.env.NODE_ENV !== 'production' ? { demoOtp: otpCode } : {})
       }
     });
   } catch (err: any) {

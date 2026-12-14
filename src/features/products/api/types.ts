@@ -26,9 +26,12 @@ export type ProductByIdResponse = {
 };
 
 export type ProductMutationPayload = {
-  name: string;
-  category: string;
-  price: number;
+  name?: string;
+  category?: string;
+  price?: number;
   prioritas?: 'Rendah' | 'Sedang' | 'Tinggi' | 'Darurat';
-  description: string;
+  status?: string;
+  teknisiNama?: string;
+  alasanPenolakan?: string;
+  description?: string;
 };
