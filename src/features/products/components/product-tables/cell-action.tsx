@@ -29,6 +29,10 @@ import { updateProduct } from '../../api/service';
 import type { Product } from '../../api/types';
 import type { UrgensiLaporan } from '@/constants/mock-api';
 import { TEKNISI_MASTER, type KetersediaanTeknisi } from '@/lib/mock/unj-fix';
+import {
+  normalizeReportStatus,
+  validateStatusTransition
+} from '@/lib/constants/report-status';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
@@ -80,20 +84,33 @@ export function CellAction({ data }: CellActionProps) {
     setAssignOpen(true);
   };
 
+  const currentStatus = normalizeReportStatus(data.status);
+  const isReassign = currentStatus === 'DITUGASKAN';
+
   const handleConfirmAction = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (actionMode === 'reject') {
-      if (!alasanPenolakan.trim()) {
-        toast.error('Harap isi alasan penolakan laporan terlebih dahulu.');
+      const check = validateStatusTransition({
+        currentStatus,
+        nextStatus: 'DITOLAK',
+        actorRole: 'super_admin',
+        reason: alasanPenolakan.trim()
+      });
+      if (!check.valid) {
+        toast.error(check.error || 'Penolakan tidak valid.');
         return;
       }
       try {
-        await updateProduct(data.id, {
+        const res = await updateProduct(data.id, {
           prioritas: selectedUrgensi,
-          status: 'Ditolak',
+          status: 'DITOLAK',
           alasanPenolakan: alasanPenolakan.trim()
         });
+        if (!res.success) {
+          toast.error(res.message);
+          return;
+        }
         await queryClient.invalidateQueries({ queryKey: productKeys.all });
         setAssignOpen(false);
         toast.success(`Laporan "${data.name}" ditolak dan disimpan ke database.`);
@@ -113,16 +130,35 @@ export function CellAction({ data }: CellActionProps) {
       return;
     }
 
+    const check = validateStatusTransition({
+      currentStatus,
+      nextStatus: 'DITUGASKAN',
+      actorRole: 'super_admin',
+      teknisiNama: teknisi.nama,
+      reason: isReassign ? alasanPenolakan.trim() : undefined
+    });
+    if (!check.valid) {
+      toast.error(check.error || 'Penugasan teknisi tidak diizinkan untuk status saat ini.');
+      return;
+    }
+
     try {
-      await updateProduct(data.id, {
+      const res = await updateProduct(data.id, {
         prioritas: selectedUrgensi,
-        status: 'Dalam Perbaikan',
-        teknisiNama: teknisi.nama
+        status: 'DITUGASKAN',
+        teknisiNama: teknisi.nama,
+        ...(isReassign ? { alasanPenolakan: alasanPenolakan.trim() } : {})
       });
+      if (!res.success) {
+        toast.error(res.message);
+        return;
+      }
       await queryClient.invalidateQueries({ queryKey: productKeys.all });
       setAssignOpen(false);
       toast.success(
-        `Laporan ditugaskan ke ${teknisi.nama} (Urgensi: ${selectedUrgensi}, Status: Dalam Perbaikan).`
+        isReassign
+          ? `Laporan dialihkan (reassign) ke ${teknisi.nama} dengan status Ditugaskan.`
+          : `Laporan ditugaskan ke ${teknisi.nama} (Urgensi: ${selectedUrgensi}, Status: Ditugaskan).`
       );
     } catch {
       toast.error('Gagal menyimpan penugasan teknisi ke database.');
@@ -272,6 +308,21 @@ export function CellAction({ data }: CellActionProps) {
                       );
                     })}
                   </div>
+                  {isReassign && (
+                    <div className='space-y-1.5 pt-2'>
+                      <Label htmlFor='alasan-pengalihan' className='text-xs font-semibold'>
+                        Alasan Pengalihan Teknisi (Reassignment) <span className='text-destructive'>*</span>
+                      </Label>
+                      <Textarea
+                        id='alasan-pengalihan'
+                        rows={2}
+                        value={alasanPenolakan}
+                        onChange={(e) => setAlasanPenolakan(e.target.value)}
+                        placeholder='Tuliskan alasan pengalihan ke teknisi lain (misal: teknisi sebelumnya sedang tugas darurat)...'
+                        className='text-xs'
+                      />
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className='space-y-1.5 text-left'>

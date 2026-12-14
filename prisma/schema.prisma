@@ -98,7 +98,8 @@ model Laporan {
   teknisi_id          String?
   teknisi             User?   @relation("LaporanTeknisi", fields: [teknisi_id], references: [id], onDelete: SetNull)
   teknisi_nama        String  @default("Belum ditugaskan")
-  status              String  @default("Menunggu")
+  status              String  @default("MENUNGGU_VERIFIKASI")
+  status_history      String  @default("[]")
   prioritas           String  @default("Sedang")
   tanggal             String
   foto_url            String?

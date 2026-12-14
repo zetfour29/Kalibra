@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { v4 as uuid } from 'uuid';
+import type { StatusLaporan } from '@/lib/constants/report-status';
 
 export type Priority = 'low' | 'medium' | 'high';
 
@@ -21,7 +22,7 @@ type KanbanState = {
 };
 
 const initialColumns: Record<string, Task[]> = {
-  backlog: [
+  DITUGASKAN: [
     {
       id: '1',
       title: 'Perbaikan AC Bocor (Gedung Dewi Sartika R. 402)',
@@ -51,7 +52,7 @@ const initialColumns: Record<string, Task[]> = {
       dueDate: '2026-10-25'
     }
   ],
-  inProgress: [
+  DALAM_PERBAIKAN: [
     {
       id: '4',
       title: 'Penggantian Kabel Power Proyektor Lab Komputer & STI Gedung L FT',
@@ -74,7 +75,16 @@ const initialColumns: Record<string, Task[]> = {
       dueDate: '2026-10-23'
     }
   ],
-  done: [
+  MENUNGGU_PERSETUJUAN: [
+    {
+      id: '11',
+      title: 'Proyektor LCD Ruang 301 Gedung KHD (Menunggu ACC Pimpinan)',
+      priority: 'high',
+      assignee: 'Budi Santoso, S.T.',
+      dueDate: '2026-10-24'
+    }
+  ],
+  SELESAI: [
     {
       id: '6',
       title: 'Instalasi Stop Kontak Tambahan Lab Robotika FT',
@@ -120,7 +130,7 @@ export const useTaskStore = create<KanbanState>()(
           return {
             columns: {
               ...state.columns,
-              backlog: [newTask, ...(state.columns.backlog ?? [])]
+              DITUGASKAN: [newTask, ...(state.columns.DITUGASKAN ?? [])]
             }
           };
         }),
@@ -135,8 +145,13 @@ export const useTaskStore = create<KanbanState>()(
         })
     }),
     {
-      name: 'kanban-store',
+      name: 'kalibra-kanban-v2',
       storage: createJSONStorage(() => localStorage)
     }
   )
 );
+
+export type KanbanColumnStatus = Extract<
+  StatusLaporan,
+  'DITUGASKAN' | 'DALAM_PERBAIKAN' | 'MENUNGGU_PERSETUJUAN' | 'SELESAI'
+>;

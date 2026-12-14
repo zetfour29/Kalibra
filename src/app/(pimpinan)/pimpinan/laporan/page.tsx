@@ -39,6 +39,11 @@ import {
   DAFTAR_GEDUNG,
   DAFTAR_KATEGORI
 } from '@/lib/mock/unj-fix';
+import {
+  REPORT_STATUS_OPTIONS,
+  getReportStatusLabel,
+  normalizeReportStatus
+} from '@/lib/constants/report-status';
 import { fetchLaporanList, updateLaporanApi } from '@/lib/laporan-client';
 import ReportDetailDialog from '@/features/role-common/components/report-detail-dialog';
 import { StatusBadge } from '@/features/role-common/components/status-badge';
@@ -89,7 +94,8 @@ export default function PimpinanLaporanPage() {
         item.pelaporNama.toLowerCase().includes(search.toLowerCase()) ||
         item.teknisiNama.toLowerCase().includes(search.toLowerCase());
 
-      const matchStatus = statusFilter === 'ALL' || item.status === statusFilter;
+      const matchStatus =
+        statusFilter === 'ALL' || normalizeReportStatus(item.status) === statusFilter;
       const matchGedung = gedungFilter === 'ALL' || item.gedung === gedungFilter;
       const matchKategori = kategoriFilter === 'ALL' || item.kategori === kategoriFilter;
       const matchPrioritas =
@@ -107,13 +113,34 @@ export default function PimpinanLaporanPage() {
     setCurrentPage(1);
   }
 
-  // Summary Metrics (Executive Stats)
+  // Summary Metrics (Executive Stats — 6 Status Resmi)
   const totalCount = reports.length;
-  const menungguCount = reports.filter((r) => r.status === 'Menunggu').length;
-  const diprosesCount = reports.filter((r) => r.status === 'Diproses').length;
-  const selesaiCount = reports.filter((r) => r.status === 'Selesai').length;
-  const ditolakCount = reports.filter((r) => r.status === 'Ditolak').length;
+  const menungguVerifikasiCount = reports.filter(
+    (r) => normalizeReportStatus(r.status) === 'MENUNGGU_VERIFIKASI'
+  ).length;
+  const ditugaskanCount = reports.filter(
+    (r) => normalizeReportStatus(r.status) === 'DITUGASKAN'
+  ).length;
+  const dalamPerbaikanCount = reports.filter(
+    (r) => normalizeReportStatus(r.status) === 'DALAM_PERBAIKAN'
+  ).length;
+  const menungguPersetujuanCount = reports.filter(
+    (r) => normalizeReportStatus(r.status) === 'MENUNGGU_PERSETUJUAN'
+  ).length;
+  const selesaiCount = reports.filter((r) => normalizeReportStatus(r.status) === 'SELESAI').length;
+  const ditolakCount = reports.filter((r) => normalizeReportStatus(r.status) === 'DITOLAK').length;
+  const menungguCount = menungguVerifikasiCount;
+  const diprosesCount = ditugaskanCount + dalamPerbaikanCount + menungguPersetujuanCount;
   const selesaiPercentage = Math.round((selesaiCount / (totalCount || 1)) * 100);
+
+  const countByStatus: Record<StatusLaporan, number> = {
+    MENUNGGU_VERIFIKASI: menungguVerifikasiCount,
+    DITUGASKAN: ditugaskanCount,
+    DALAM_PERBAIKAN: dalamPerbaikanCount,
+    MENUNGGU_PERSETUJUAN: menungguPersetujuanCount,
+    SELESAI: selesaiCount,
+    DITOLAK: ditolakCount
+  };
 
   // Pagination calculation
   const totalPages = Math.max(1, Math.ceil(filteredReports.length / ITEMS_PER_PAGE));
@@ -141,7 +168,7 @@ export default function PimpinanLaporanPage() {
       setReports((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
       setSelectedReport((prev) => (prev && prev.id === updated.id ? updated : prev));
       toast.success(
-        `Status laporan ${reportId} berhasil diubah menjadi "${newStatus}" dan disimpan ke database.`
+        `Status laporan ${reportId} berhasil diubah menjadi "${getReportStatusLabel(newStatus)}" dan disimpan ke database.`
       );
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Gagal memperbarui status laporan.');
@@ -417,38 +444,17 @@ export default function PimpinanLaporanPage() {
                 >
                   Semua ({totalCount})
                 </Button>
-                <Button
-                  size='sm'
-                  variant={statusFilter === 'Menunggu' ? 'default' : 'outline'}
-                  onClick={() => setStatusFilter('Menunggu')}
-                  className='h-8 text-xs px-3'
-                >
-                  Menunggu ({menungguCount})
-                </Button>
-                <Button
-                  size='sm'
-                  variant={statusFilter === 'Diproses' ? 'default' : 'outline'}
-                  onClick={() => setStatusFilter('Diproses')}
-                  className='h-8 text-xs px-3'
-                >
-                  Diproses ({diprosesCount})
-                </Button>
-                <Button
-                  size='sm'
-                  variant={statusFilter === 'Selesai' ? 'default' : 'outline'}
-                  onClick={() => setStatusFilter('Selesai')}
-                  className='h-8 text-xs px-3'
-                >
-                  Selesai ({selesaiCount})
-                </Button>
-                <Button
-                  size='sm'
-                  variant={statusFilter === 'Ditolak' ? 'default' : 'outline'}
-                  onClick={() => setStatusFilter('Ditolak')}
-                  className='h-8 text-xs px-3'
-                >
-                  Ditolak ({ditolakCount})
-                </Button>
+                {REPORT_STATUS_OPTIONS.map((opt) => (
+                  <Button
+                    key={opt.value}
+                    size='sm'
+                    variant={statusFilter === opt.value ? 'default' : 'outline'}
+                    onClick={() => setStatusFilter(opt.value)}
+                    className='h-8 text-xs px-3'
+                  >
+                    {opt.label} ({countByStatus[opt.value]})
+                  </Button>
+                ))}
               </div>
             </div>
 
@@ -637,26 +643,26 @@ export default function PimpinanLaporanPage() {
                                 Ubah Status Cepat
                               </DropdownMenuLabel>
                               <DropdownMenuItem
-                                onClick={(e) => handleQuickStatusChange(e, item, 'Selesai')}
-                                disabled={item.status === 'Selesai'}
+                                onClick={(e) => handleQuickStatusChange(e, item, 'SELESAI')}
+                                disabled={normalizeReportStatus(item.status) !== 'MENUNGGU_PERSETUJUAN'}
                               >
                                 <Icons.check className='mr-1.5 size-3.5' />
-                                Setujui (ACC → Selesai)
+                                Setujui / ACC → Selesai
                               </DropdownMenuItem>
                               <DropdownMenuItem
-                                onClick={(e) => handleQuickStatusChange(e, item, 'Dalam Perbaikan')}
-                                disabled={item.status === 'Dalam Perbaikan'}
+                                onClick={() => handleRowClick(item)}
+                                disabled={normalizeReportStatus(item.status) !== 'MENUNGGU_PERSETUJUAN'}
                               >
                                 <Icons.refresh className='mr-1.5 size-3.5' />
-                                Revisi (Dalam Perbaikan)
+                                Minta Revisi (Isi Alasan)
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 variant='destructive'
-                                onClick={(e) => handleQuickStatusChange(e, item, 'Ditolak')}
-                                disabled={item.status === 'Ditolak'}
+                                onClick={() => handleRowClick(item)}
+                                disabled={normalizeReportStatus(item.status) !== 'MENUNGGU_PERSETUJUAN'}
                               >
                                 <Icons.close className='mr-1.5 size-3.5' />
-                                Tolak Laporan
+                                Tolak Permanen (Isi Alasan)
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>

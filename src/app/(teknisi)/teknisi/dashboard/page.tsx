@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/table';
 import { Icons } from '@/components/icons';
 import { LaporanItem } from '@/lib/mock/unj-fix';
+import { normalizeReportStatus } from '@/lib/constants/report-status';
 import { fetchLaporanList } from '@/lib/laporan-client';
 import { fetchFeedbackList, toFeedbackReviewEntry } from '@/lib/feedback-client';
 import { computeSatisfactionSummary, type FeedbackReviewEntry } from '@/lib/laporan-stats';
@@ -52,27 +53,29 @@ export default function TeknisiDashboardPage() {
       .catch(() => {});
   }, []);
 
-  // Filter laporan yang ditugaskan ke Teknisi atau antrean umum
+  // Filter laporan sesuai siklus kerja Teknisi (DITUGASKAN -> DALAM_PERBAIKAN -> MENUNGGU_PERSETUJUAN -> SELESAI)
   const myTasks = React.useMemo(
     () =>
-      allReports.filter(
-        (l) =>
-          l.teknisiNama.includes('Budi Santoso') ||
-          l.status === 'Menunggu' ||
-          l.status === 'Dalam Perbaikan' ||
-          l.status === 'Menunggu Persetujuan'
-      ),
+      allReports.filter((l) => {
+        const st = normalizeReportStatus(l.status);
+        return (
+          st === 'DITUGASKAN' ||
+          st === 'DALAM_PERBAIKAN' ||
+          st === 'MENUNGGU_PERSETUJUAN' ||
+          st === 'SELESAI'
+        );
+      }),
     [allReports]
   );
 
-  const ditugaskan = myTasks.filter((t) => t.status === 'Menunggu').length;
-  const dikerjakan = myTasks.filter(
-    (t) =>
-      t.status === 'Diproses' ||
-      t.status === 'Dalam Perbaikan' ||
-      t.status === 'Menunggu Persetujuan'
+  const ditugaskan = myTasks.filter(
+    (t) => normalizeReportStatus(t.status) === 'DITUGASKAN'
   ).length;
-  const selesai = myTasks.filter((t) => t.status === 'Selesai').length;
+  const dikerjakan = myTasks.filter((t) => {
+    const st = normalizeReportStatus(t.status);
+    return st === 'DALAM_PERBAIKAN' || st === 'MENUNGGU_PERSETUJUAN';
+  }).length;
+  const selesai = myTasks.filter((t) => normalizeReportStatus(t.status) === 'SELESAI').length;
   const ratingSummary = React.useMemo(
     () => computeSatisfactionSummary(teknisiReviews),
     [teknisiReviews]

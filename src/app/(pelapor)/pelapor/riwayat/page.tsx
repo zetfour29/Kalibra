@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/table';
 import { Icons } from '@/components/icons';
 import { LaporanItem, StatusLaporan } from '@/lib/mock/unj-fix';
+import { REPORT_STATUS_OPTIONS, normalizeReportStatus } from '@/lib/constants/report-status';
 import { fetchLaporanList } from '@/lib/laporan-client';
 import { StatusBadge } from '@/features/role-common/components/status-badge';
 
@@ -61,7 +62,8 @@ export default function RiwayatLaporanPage() {
         item.id.toLowerCase().includes(search.toLowerCase()) ||
         item.lokasi.toLowerCase().includes(search.toLowerCase());
 
-      const matchStatus = statusFilter === 'ALL' || item.status === statusFilter;
+      const matchStatus =
+        statusFilter === 'ALL' || normalizeReportStatus(item.status) === statusFilter;
 
       return matchSearch && matchStatus;
     });
@@ -109,7 +111,7 @@ export default function RiwayatLaporanPage() {
                 />
               </div>
 
-              {/* Status Filter Chips */}
+              {/* Status Filter Chips (6 Status Resmi) */}
               <div className='flex items-center gap-1.5 flex-wrap'>
                 <Button
                   size='sm'
@@ -119,30 +121,17 @@ export default function RiwayatLaporanPage() {
                 >
                   Semua
                 </Button>
-                <Button
-                  size='sm'
-                  variant={statusFilter === 'Menunggu' ? 'default' : 'outline'}
-                  onClick={() => setStatusFilter('Menunggu')}
-                  className='h-7 text-xs px-2.5'
-                >
-                  Menunggu
-                </Button>
-                <Button
-                  size='sm'
-                  variant={statusFilter === 'Diproses' ? 'default' : 'outline'}
-                  onClick={() => setStatusFilter('Diproses')}
-                  className='h-7 text-xs px-2.5'
-                >
-                  Diproses
-                </Button>
-                <Button
-                  size='sm'
-                  variant={statusFilter === 'Selesai' ? 'default' : 'outline'}
-                  onClick={() => setStatusFilter('Selesai')}
-                  className='h-7 text-xs px-2.5'
-                >
-                  Selesai
-                </Button>
+                {REPORT_STATUS_OPTIONS.map((opt) => (
+                  <Button
+                    key={opt.value}
+                    size='sm'
+                    variant={statusFilter === opt.value ? 'default' : 'outline'}
+                    onClick={() => setStatusFilter(opt.value)}
+                    className='h-7 text-xs px-2.5'
+                  >
+                    {opt.label}
+                  </Button>
+                ))}
               </div>
             </div>
           </CardHeader>

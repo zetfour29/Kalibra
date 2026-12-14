@@ -196,7 +196,7 @@ async function main() {
       pelapor_telepon: '081234567890',
       teknisi_id: seededTeknisi?.id ?? null,
       teknisi_nama: 'Budi Santoso, S.T.',
-      status: 'Dalam Perbaikan',
+      status: 'DALAM_PERBAIKAN',
       prioritas: 'Sedang',
       tanggal: '2026-10-23',
       catatan_teknisi: 'Pemeriksaan tekanan freon dan pembersihan filter indoor sedang dilakukan.'
@@ -217,7 +217,7 @@ async function main() {
       pelapor_telepon: '081398765432',
       teknisi_id: seededTeknisi?.id ?? null,
       teknisi_nama: 'Budi Santoso, S.T.',
-      status: 'Selesai',
+      status: 'SELESAI',
       prioritas: 'Tinggi',
       tanggal: '2026-10-22',
       catatan_teknisi:
@@ -243,7 +243,7 @@ async function main() {
       pelapor_telepon: '081234567890',
       teknisi_id: null,
       teknisi_nama: 'Belum ditugaskan',
-      status: 'Menunggu',
+      status: 'MENUNGGU_VERIFIKASI',
       prioritas: 'Tinggi',
       tanggal: '2026-10-24'
     },
@@ -263,7 +263,7 @@ async function main() {
       pelapor_telepon: '081211223344',
       teknisi_id: seededTeknisi?.id ?? null,
       teknisi_nama: 'Budi Santoso, S.T.',
-      status: 'Menunggu Persetujuan',
+      status: 'MENUNGGU_PERSETUJUAN',
       prioritas: 'Tinggi',
       tanggal: '2026-10-21',
       catatan_teknisi:
@@ -285,7 +285,7 @@ async function main() {
       pelapor_telepon: '081234567890',
       teknisi_id: seededTeknisi?.id ?? null,
       teknisi_nama: 'Budi Santoso, S.T.',
-      status: 'Selesai',
+      status: 'SELESAI',
       prioritas: 'Darurat',
       tanggal: '2026-10-19',
       catatan_teknisi:
@@ -311,7 +311,7 @@ async function main() {
       pelapor_telepon: '081566778899',
       teknisi_id: seededTeknisi?.id ?? null,
       teknisi_nama: 'Rudi Hartono',
-      status: 'Selesai',
+      status: 'SELESAI',
       prioritas: 'Sedang',
       tanggal: '2026-10-18',
       catatan_teknisi:
@@ -334,9 +334,9 @@ async function main() {
       pelapor_nama: 'Ahmad Fauzi',
       pelapor_email: pelaporEmail,
       pelapor_telepon: '081234567890',
-      teknisi_id: null,
-      teknisi_nama: 'Belum ditugaskan',
-      status: 'Menunggu',
+      teknisi_id: seededTeknisi?.id ?? null,
+      teknisi_nama: 'Budi Santoso, S.T.',
+      status: 'DITUGASKAN',
       prioritas: 'Sedang',
       tanggal: '2026-10-24'
     },
@@ -356,7 +356,7 @@ async function main() {
       pelapor_telepon: '081234567890',
       teknisi_id: seededTeknisi?.id ?? null,
       teknisi_nama: 'Budi Santoso, S.T.',
-      status: 'Selesai',
+      status: 'SELESAI',
       prioritas: 'Darurat',
       tanggal: '2026-10-17',
       catatan_teknisi:
@@ -381,7 +381,7 @@ async function main() {
       pelapor_telepon: '081234567890',
       teknisi_id: seededTeknisi?.id ?? null,
       teknisi_nama: 'Budi Santoso, S.T.',
-      status: 'Dalam Perbaikan',
+      status: 'DALAM_PERBAIKAN',
       prioritas: 'Tinggi',
       tanggal: '2026-10-23',
       catatan_teknisi: 'Penggantian pelampung radar otomatis sedang dikerjakan.'
@@ -401,7 +401,7 @@ async function main() {
       pelapor_telepon: '081712345678',
       teknisi_id: null,
       teknisi_nama: 'Belum ditugaskan',
-      status: 'Ditolak',
+      status: 'DITOLAK',
       prioritas: 'Rendah',
       tanggal: '2026-10-16',
       catatan_pimpinan:

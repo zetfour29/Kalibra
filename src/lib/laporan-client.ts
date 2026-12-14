@@ -1,4 +1,5 @@
-import type { LaporanItem, StatusLaporan } from '@/lib/mock/unj-fix';
+import type { LaporanItem } from '@/lib/mock/unj-fix';
+import type { StatusLaporan } from '@/lib/constants/report-status';
 import type { UrgensiLaporan } from '@/constants/mock-api';
 
 export interface CreateLaporanPayload {
@@ -20,6 +21,7 @@ export interface UpdateLaporanPayload {
   catatanTeknisi?: string;
   catatanPimpinan?: string;
   alasanPenolakan?: string;
+  reason?: string;
   fotoPengerjaanUrl?: string;
   feedback?: {
     rating: number;

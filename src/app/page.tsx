@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { normalizeReportStatus } from '@/lib/constants/report-status';
 import { StatusBadge } from '@/features/role-common/components/status-badge';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
@@ -580,14 +581,18 @@ export default function HomePage() {
                         {
                           label: 'Dikerjakan',
                           active:
-                            searchedTicket.status === 'Diproses' ||
-                            searchedTicket.status === 'Selesai',
-                          done: searchedTicket.status === 'Selesai'
+                            normalizeReportStatus(searchedTicket.status) === 'DITUGASKAN' ||
+                            normalizeReportStatus(searchedTicket.status) === 'DALAM_PERBAIKAN' ||
+                            normalizeReportStatus(searchedTicket.status) === 'MENUNGGU_PERSETUJUAN' ||
+                            normalizeReportStatus(searchedTicket.status) === 'SELESAI',
+                          done:
+                            normalizeReportStatus(searchedTicket.status) === 'MENUNGGU_PERSETUJUAN' ||
+                            normalizeReportStatus(searchedTicket.status) === 'SELESAI'
                         },
                         {
                           label: 'Selesai',
-                          active: searchedTicket.status === 'Selesai',
-                          done: searchedTicket.status === 'Selesai'
+                          active: normalizeReportStatus(searchedTicket.status) === 'SELESAI',
+                          done: normalizeReportStatus(searchedTicket.status) === 'SELESAI'
                         }
                       ].map((step, idx) => (
                         <div key={idx} className='flex flex-col items-center gap-1'>

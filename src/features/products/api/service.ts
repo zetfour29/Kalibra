@@ -4,6 +4,12 @@ import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth/server-session';
 import { generateNextLaporanId, mapLaporanRowToProduct } from '@/lib/laporan-db';
 import { formatWaktuLaporWib } from '@/lib/format-waktu';
+import {
+  createStatusHistoryEntry,
+  normalizeReportStatus,
+  parseStatusHistory,
+  validateStatusTransition
+} from '@/lib/constants/report-status';
 import { fakeProducts } from '@/constants/mock-api';
 import type {
   ProductFilters,
@@ -119,9 +125,19 @@ export async function getProductById(id: number): Promise<ProductByIdResponse> {
 }
 
 export async function createProduct(data: ProductMutationPayload) {
-  await requireSuperAdminAccess();
+  const actor = await requireSuperAdminAccess();
   const id = await generateNextLaporanId();
   const now = Date.now();
+  const initialHistory = [
+    createStatusHistoryEntry({
+      actor: actor.nama,
+      actorRole: 'super_admin',
+      fromStatus: null,
+      toStatus: 'MENUNGGU_VERIFIKASI',
+      catatan: 'Laporan fasilitas dibuat melalui panel SuperAdmin.',
+      timestampMs: now
+    })
+  ];
   const created = await prisma.laporan.create({
     data: {
       id,
@@ -131,11 +147,12 @@ export async function createProduct(data: ProductMutationPayload) {
       ruang: 'Area Umum FT UNJ',
       lokasi: 'Gedung L FT UNJ',
       deskripsi: data.description || '-',
-      pelapor_nama: 'Super Administrator UNJ',
-      pelapor_email: 'admin@unj.ac.id',
+      pelapor_nama: actor.nama,
+      pelapor_email: actor.email,
       pelapor_telepon: '-',
       teknisi_nama: data.teknisiNama || 'Belum ditugaskan',
-      status: data.status || 'Menunggu',
+      status: 'MENUNGGU_VERIFIKASI',
+      status_history: JSON.stringify(initialHistory),
       prioritas: data.prioritas || 'Sedang',
       tanggal: formatWaktuLaporWib(now),
       created_at: BigInt(now),
@@ -152,7 +169,7 @@ export async function createProduct(data: ProductMutationPayload) {
 }
 
 export async function updateProduct(id: number, data: ProductMutationPayload) {
-  await requireSuperAdminAccess();
+  const actor = await requireSuperAdminAccess();
   const existing = await prisma.laporan.findUnique({ where: { seq_id: id } });
   if (!existing) {
     return {
@@ -162,16 +179,57 @@ export async function updateProduct(id: number, data: ProductMutationPayload) {
     };
   }
 
+  const now = Date.now();
+  const currentStatus = normalizeReportStatus(existing.status);
   const updateData: Record<string, unknown> = {
-    updated_at: BigInt(Date.now())
+    updated_at: BigInt(now)
   };
   if (data.name !== undefined) updateData.judul = data.name;
   if (data.category !== undefined) updateData.kategori = data.category;
   if (data.description !== undefined) updateData.deskripsi = data.description;
   if (data.prioritas !== undefined) updateData.prioritas = data.prioritas;
-  if (data.status !== undefined) updateData.status = data.status;
   if (data.teknisiNama !== undefined) updateData.teknisi_nama = data.teknisiNama;
   if (data.alasanPenolakan !== undefined) updateData.alasan_penolakan = data.alasanPenolakan;
+
+  if (data.status !== undefined) {
+    const nextStatus = normalizeReportStatus(data.status);
+    const reason = data.alasanPenolakan?.trim() || '';
+    const targetTeknisi = data.teknisiNama ?? existing.teknisi_nama;
+
+    const check = validateStatusTransition({
+      currentStatus,
+      nextStatus,
+      actorRole: 'super_admin',
+      reason,
+      teknisiNama: targetTeknisi
+    });
+
+    if (!check.valid) {
+      return {
+        success: false,
+        time: new Date().toISOString(),
+        message: check.error || 'Transisi status tidak diizinkan.'
+      };
+    }
+
+    updateData.status = nextStatus;
+    const history = parseStatusHistory(existing.status_history);
+    history.push(
+      createStatusHistoryEntry({
+        actor: actor.nama,
+        actorRole: 'super_admin',
+        fromStatus: currentStatus,
+        toStatus: nextStatus,
+        catatan:
+          reason ||
+          (nextStatus === 'DITUGASKAN'
+            ? `SuperAdmin menugaskan laporan ke ${targetTeknisi}.`
+            : undefined),
+        timestampMs: now
+      })
+    );
+    updateData.status_history = JSON.stringify(history);
+  }
 
   const updated = await prisma.laporan.update({
     where: { seq_id: id },

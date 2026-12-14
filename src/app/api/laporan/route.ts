@@ -5,16 +5,14 @@ import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth/server-session';
 import { generateNextLaporanId, mapLaporanRowToItem } from '@/lib/laporan-db';
 import { formatWaktuLaporWib } from '@/lib/format-waktu';
+import {
+  REPORT_STATUS_LIST,
+  createStatusHistoryEntry,
+  normalizeReportStatus
+} from '@/lib/constants/report-status';
 import { sanitizeInput } from '@/lib/security';
 
-const ALLOWED_STATUS = new Set([
-  'Menunggu',
-  'Diproses',
-  'Dalam Perbaikan',
-  'Menunggu Persetujuan',
-  'Selesai',
-  'Ditolak'
-]);
+const ALLOWED_STATUS = new Set<string>(REPORT_STATUS_LIST);
 
 const ALLOWED_PRIORITAS = new Set(['Rendah', 'Sedang', 'Tinggi', 'Darurat']);
 const MAX_IMAGE_URL_LEN = 7_500_000; // ~5MB base64
@@ -46,8 +44,11 @@ export async function GET(request: NextRequest) {
 
     const where: Record<string, unknown> = {};
 
-    if (status && status !== 'Semua' && ALLOWED_STATUS.has(status)) {
-      where.status = status;
+    if (status && status !== 'Semua' && status !== 'ALL') {
+      const normalized = normalizeReportStatus(status);
+      if (ALLOWED_STATUS.has(normalized)) {
+        where.status = normalized;
+      }
     }
     if (kategori && kategori !== 'Semua') {
       where.kategori = kategori;
@@ -133,6 +134,16 @@ export async function POST(request: NextRequest) {
     const now = Date.now();
     const tanggal = formatWaktuLaporWib(now);
     const lokasi = lantai ? `${gedung}, ${ruang} (${lantai})` : `${gedung}, ${ruang}`;
+    const initialHistory = [
+      createStatusHistoryEntry({
+        actor: user.nama,
+        actorRole: 'pelapor',
+        fromStatus: null,
+        toStatus: 'MENUNGGU_VERIFIKASI',
+        catatan: 'Laporan kerusakan fasilitas baru diajukan oleh pelapor.',
+        timestampMs: now
+      })
+    ];
 
     const created = await prisma.laporan.create({
       data: {
@@ -149,7 +160,8 @@ export async function POST(request: NextRequest) {
         pelapor_email: user.email,
         pelapor_telepon: user.nomor_hp || '-',
         teknisi_nama: 'Belum ditugaskan',
-        status: 'Menunggu',
+        status: 'MENUNGGU_VERIFIKASI',
+        status_history: JSON.stringify(initialHistory),
         prioritas,
         tanggal,
         foto_url: fotoUrl,

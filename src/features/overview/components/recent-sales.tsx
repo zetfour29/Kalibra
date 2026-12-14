@@ -18,31 +18,31 @@ const laporanData: Array<{
     lokasi: 'Gedung Dewi Sartika Lt. 4 (FT UNJ)',
     item: 'AC Ruang Kuliah FT Tidak Dingin',
     kategori: 'Elektrikal',
-    status: 'Dalam Perbaikan'
+    status: 'DALAM_PERBAIKAN'
   },
   {
     lokasi: 'Lab Komputer & STI Gedung L FT',
     item: 'Proyektor Ruang Praktikum Rusak',
     kategori: 'Elektrikal',
-    status: 'Dalam Perbaikan'
+    status: 'DALAM_PERBAIKAN'
   },
   {
     lokasi: 'Bengkel Teknik Elektro & Mesin FT',
     item: 'MCB Panel Daya Sering Trip',
     kategori: 'Elektrikal',
-    status: 'Menunggu'
+    status: 'MENUNGGU_VERIFIKASI'
   },
   {
     lokasi: 'Gedung Ki Hajar Dewantara (Area FT)',
     item: 'Pintu Ruang Kuliah 203 Macet',
     kategori: 'Bangunan & Fasilitas Kelas',
-    status: 'Selesai'
+    status: 'SELESAI'
   },
   {
     lokasi: 'Toilet Gedung L FT UNJ',
     item: 'Keran Air Patah & Rembes',
     kategori: 'Plumbing / Sanitasi',
-    status: 'Selesai'
+    status: 'SELESAI'
   }
 ];
 

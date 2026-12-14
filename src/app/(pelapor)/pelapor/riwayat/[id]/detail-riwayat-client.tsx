@@ -15,6 +15,10 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Icons } from '@/components/icons';
 import { StatusBadge } from '@/features/role-common/components/status-badge';
+import {
+  getReportStatusLabel,
+  normalizeReportStatus
+} from '@/lib/constants/report-status';
 import { LaporanItem } from '@/lib/mock/unj-fix';
 import { fetchLaporanById } from '@/lib/laporan-client';
 import { APP_NAME } from '@/lib/brand';
@@ -125,11 +129,14 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
     );
   }
 
-  // Status alur pengerjaan
-  const isMenunggu = report.status === 'Menunggu';
-  const isDiproses = report.status === 'Diproses' || report.status === 'Dalam Perbaikan';
-  const isMenungguPersetujuan = report.status === 'Menunggu Persetujuan';
-  const isSelesai = report.status === 'Selesai';
+  // Status alur pengerjaan (6 status resmi)
+  const normalizedStatus = normalizeReportStatus(report.status);
+  const isMenunggu = normalizedStatus === 'MENUNGGU_VERIFIKASI';
+  const isDiproses =
+    normalizedStatus === 'DITUGASKAN' || normalizedStatus === 'DALAM_PERBAIKAN';
+  const isMenungguPersetujuan = normalizedStatus === 'MENUNGGU_PERSETUJUAN';
+  const isSelesai = normalizedStatus === 'SELESAI';
+  const isDitolak = normalizedStatus === 'DITOLAK';
 
   return (
     <PageContainer>
@@ -253,13 +260,9 @@ export default function DetailRiwayatClient({ id }: DetailRiwayatClientProps) {
               <div className='flex items-center justify-between text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'>
                 <span>Alur Penanganan Subbagian Umum & Sarana Prasarana FT UNJ</span>
                 <span className='text-[11px] font-medium normal-case text-primary'>
-                  {isSelesai
-                    ? 'Penanganan Selesai 100%'
-                    : isMenungguPersetujuan
-                      ? 'Menunggu Persetujuan (ACC) Pimpinan'
-                      : isDiproses
-                        ? 'Teknisi Sedang di Lapangan'
-                        : 'Menunggu Verifikasi Sarpras FT UNJ'}
+                  {isDitolak
+                    ? 'Laporan Ditolak'
+                    : getReportStatusLabel(normalizedStatus)}
                 </span>
               </div>
 

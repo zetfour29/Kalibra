@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth/server-session';
 import { formatWaktuLaporWib } from '@/lib/format-waktu';
+import { canSubmitFeedback } from '@/lib/constants/report-status';
 import { sanitizeInput } from '@/lib/security';
 
 export interface FeedbackApiEntry {
@@ -200,9 +201,12 @@ export async function POST(request: NextRequest) {
           { status: 403 }
         );
       }
-      if (laporan.status !== 'Selesai') {
+      if (!canSubmitFeedback(laporan.status)) {
         return NextResponse.json(
-          { success: false, message: 'Feedback hanya dapat diberikan pada laporan yang telah Selesai.' },
+          {
+            success: false,
+            message: 'Feedback hanya dapat diberikan pada laporan yang telah berstatus Selesai (Closed).'
+          },
           { status: 400 }
         );
       }

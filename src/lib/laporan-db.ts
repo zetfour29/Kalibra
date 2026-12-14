@@ -1,19 +1,19 @@
 import 'server-only';
 import { prisma } from '@/lib/db';
 import type { Laporan } from '@prisma/client';
-import type {
-  GedungKampus,
-  KategoriLaporan,
-  LaporanItem,
-  StatusLaporan
-} from '@/lib/mock/unj-fix';
+import type { GedungKampus, KategoriLaporan, LaporanItem } from '@/lib/mock/unj-fix';
 import type { Product, UrgensiLaporan } from '@/constants/mock-api';
 import { formatWaktuLaporWib } from '@/lib/format-waktu';
+import { normalizeReportStatus, parseStatusHistory } from '@/lib/constants/report-status';
 
 const DEFAULT_FACILITY_PHOTO =
   'https://kxyawhzdxykbaplhtdob.supabase.co/storage/v1/object/public/assets/gedung-ft-unj.jpg';
 
 export function mapLaporanRowToItem(row: Laporan): LaporanItem {
+  const status = normalizeReportStatus(row.status);
+  const history = parseStatusHistory(row.status_history);
+  const formattedTanggal = formatWaktuLaporWib(Number(row.created_at));
+
   return {
     id: row.id,
     judul: row.judul,
@@ -27,19 +27,33 @@ export function mapLaporanRowToItem(row: Laporan): LaporanItem {
     pelaporEmail: row.pelapor_email,
     pelaporTelepon: row.pelapor_telepon,
     teknisiNama: row.teknisi_nama,
-    status: row.status as StatusLaporan,
-    tanggal: formatWaktuLaporWib(Number(row.created_at)),
+    status,
+    tanggal: formattedTanggal,
     prioritas: (row.prioritas as UrgensiLaporan) || 'Sedang',
     fotoUrl: row.foto_url ?? undefined,
     fotoPengerjaanUrl: row.foto_pengerjaan_url ?? undefined,
     catatanTeknisi: row.catatan_teknisi ?? undefined,
     catatanPimpinan: row.catatan_pimpinan ?? undefined,
+    alasanPenolakan: row.alasan_penolakan ?? undefined,
+    statusHistory:
+      history.length > 0
+        ? history
+        : [
+            {
+              timestamp: formattedTanggal,
+              actor: row.pelapor_nama,
+              actorRole: 'pelapor',
+              fromStatus: null,
+              toStatus: status,
+              catatan: 'Laporan dibuat oleh pelapor.'
+            }
+          ],
     feedback:
       row.feedback_rating != null
         ? {
             rating: row.feedback_rating,
             komentar: row.feedback_komentar ?? '',
-            tanggal: row.feedback_tanggal ?? row.tanggal
+            tanggal: row.feedback_tanggal ?? formattedTanggal
           }
         : undefined
   };
@@ -54,7 +68,7 @@ export function mapLaporanRowToProduct(row: Laporan): Product {
     photo_url: row.foto_url || DEFAULT_FACILITY_PHOTO,
     price: row.feedback_rating ? row.feedback_rating * 4 : 12,
     prioritas: (row.prioritas as UrgensiLaporan) || 'Sedang',
-    status: row.status,
+    status: normalizeReportStatus(row.status),
     teknisiNama: row.teknisi_nama,
     alasanPenolakan: row.alasan_penolakan ?? undefined,
     created_at: new Date(Number(row.created_at)).toISOString(),

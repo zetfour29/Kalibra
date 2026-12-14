@@ -1,4 +1,5 @@
 import { MOCK_LAPORAN, type LaporanItem } from '@/lib/mock/unj-fix';
+import { normalizeReportStatus } from '@/lib/constants/report-status';
 
 export interface FeedbackReviewEntry {
   id: string;
@@ -33,10 +34,15 @@ export interface SatisfactionSummary {
 
 export interface SystemMetricsSummary {
   totalLaporan: number;
+  menungguVerifikasiCount: number;
+  ditugaskanCount: number;
+  dalamPerbaikanCount: number;
+  menungguPersetujuanCount: number;
   selesaiCount: number;
+  ditolakCount: number;
+  // Ringkasan agregat kompatibilitas dashboard
   diprosesCount: number;
   menungguCount: number;
-  ditolakCount: number;
   selesaiPercentage: number;
   slaResponJam: number;
   satisfaction: SatisfactionSummary;
@@ -107,15 +113,23 @@ export function computeSatisfactionSummary(reviews: FeedbackReviewEntry[]): Sati
 
 export function getSystemMetrics(reports: LaporanItem[] = MOCK_LAPORAN): SystemMetricsSummary {
   const totalLaporan = reports.length;
-  const selesaiCount = reports.filter((r) => r.status === 'Selesai').length;
-  const diprosesCount = reports.filter(
-    (r) =>
-      r.status === 'Diproses' ||
-      r.status === 'Dalam Perbaikan' ||
-      r.status === 'Menunggu Persetujuan'
+  const menungguVerifikasiCount = reports.filter(
+    (r) => normalizeReportStatus(r.status) === 'MENUNGGU_VERIFIKASI'
   ).length;
-  const menungguCount = reports.filter((r) => r.status === 'Menunggu').length;
-  const ditolakCount = reports.filter((r) => r.status === 'Ditolak').length;
+  const ditugaskanCount = reports.filter(
+    (r) => normalizeReportStatus(r.status) === 'DITUGASKAN'
+  ).length;
+  const dalamPerbaikanCount = reports.filter(
+    (r) => normalizeReportStatus(r.status) === 'DALAM_PERBAIKAN'
+  ).length;
+  const menungguPersetujuanCount = reports.filter(
+    (r) => normalizeReportStatus(r.status) === 'MENUNGGU_PERSETUJUAN'
+  ).length;
+  const selesaiCount = reports.filter((r) => normalizeReportStatus(r.status) === 'SELESAI').length;
+  const ditolakCount = reports.filter((r) => normalizeReportStatus(r.status) === 'DITOLAK').length;
+
+  const menungguCount = menungguVerifikasiCount;
+  const diprosesCount = ditugaskanCount + dalamPerbaikanCount + menungguPersetujuanCount;
   const selesaiPercentage = totalLaporan > 0 ? Math.round((selesaiCount / totalLaporan) * 100) : 0;
 
   const reviews = extractFeedbackReviews(reports);
@@ -123,10 +137,14 @@ export function getSystemMetrics(reports: LaporanItem[] = MOCK_LAPORAN): SystemM
 
   return {
     totalLaporan,
+    menungguVerifikasiCount,
+    ditugaskanCount,
+    dalamPerbaikanCount,
+    menungguPersetujuanCount,
     selesaiCount,
+    ditolakCount,
     diprosesCount,
     menungguCount,
-    ditolakCount,
     selesaiPercentage,
     slaResponJam: 2,
     satisfaction

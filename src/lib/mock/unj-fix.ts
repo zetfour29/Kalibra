@@ -1,4 +1,10 @@
-export type StatusLaporan = 'Menunggu' | 'Diproses' | 'Dalam Perbaikan' | 'Menunggu Persetujuan' | 'Selesai' | 'Ditolak';
+import {
+  REPORT_STATUS_LIST,
+  type StatusLaporan,
+  type StatusHistoryEntry
+} from '@/lib/constants/report-status';
+
+export type { StatusLaporan, StatusHistoryEntry };
 export type KategoriLaporan =
   | 'Elektrikal'
   | 'Plumbing / Sanitasi'
@@ -33,6 +39,8 @@ export interface LaporanItem {
   fotoPengerjaanUrl?: string;
   catatanTeknisi?: string;
   catatanPimpinan?: string;
+  alasanPenolakan?: string;
+  statusHistory?: StatusHistoryEntry[];
   feedback?: {
     rating: number;
     komentar: string;
@@ -56,13 +64,7 @@ export const DAFTAR_KATEGORI: KategoriLaporan[] = [
   'Dampak Lingkungan'
 ];
 
-export const DAFTAR_STATUS: StatusLaporan[] = [
-  'Menunggu',
-  'Dalam Perbaikan',
-  'Menunggu Persetujuan',
-  'Selesai',
-  'Ditolak'
-];
+export const DAFTAR_STATUS: StatusLaporan[] = REPORT_STATUS_LIST;
 
 export type KetersediaanTeknisi = 'Tersedia' | 'Sedang Bertugas' | 'Tidak Tersedia';
 
@@ -127,7 +129,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'ahmad.fauzi@mhs.unj.ac.id',
     pelaporTelepon: '081234567890',
     teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
-    status: 'Dalam Perbaikan',
+    status: 'DALAM_PERBAIKAN',
     prioritas: 'Sedang',
     tanggal: '2026-10-23',
     catatanTeknisi: 'Pemeriksaan tekanan freon dan pembersihan filter indoor sedang dilakukan.'
@@ -145,7 +147,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'siti.rahma@unj.ac.id',
     pelaporTelepon: '081398765432',
     teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
-    status: 'Selesai',
+    status: 'SELESAI',
     prioritas: 'Tinggi',
     tanggal: '2026-10-22',
     catatanTeknisi:
@@ -169,7 +171,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'ahmad.fauzi@mhs.unj.ac.id',
     pelaporTelepon: '081234567890',
     teknisiNama: 'Hendra Saputra',
-    status: 'Selesai',
+    status: 'SELESAI',
     prioritas: 'Sedang',
     tanggal: '2026-10-21',
     catatanTeknisi: 'Kran diganti dengan kran putar kuningan baru dan seal pipa dirapatkan.',
@@ -192,7 +194,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'hendro.wibowo@unj.ac.id',
     pelaporTelepon: '081211223344',
     teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
-    status: 'Menunggu',
+    status: 'MENUNGGU_VERIFIKASI',
     prioritas: 'Darurat',
     tanggal: '2026-10-24'
   },
@@ -210,7 +212,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'ahmad.fauzi@mhs.unj.ac.id',
     pelaporTelepon: '081234567890',
     teknisiNama: 'Tim Sarpras FT UNJ',
-    status: 'Menunggu',
+    status: 'MENUNGGU_VERIFIKASI',
     prioritas: 'Rendah',
     tanggal: '2026-10-24'
   },
@@ -227,7 +229,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'rian.pratama@unj.ac.id',
     pelaporTelepon: '081555667788',
     teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
-    status: 'Menunggu Persetujuan',
+    status: 'MENUNGGU_PERSETUJUAN',
     prioritas: 'Darurat',
     tanggal: '2026-10-23',
     catatanTeknisi: 'Penggantian soket colokan dan isolasi ulang jalur kabel sedang dipersiapkan.'
@@ -246,7 +248,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'dewi.lestari@unj.ac.id',
     pelaporTelepon: '081777889900',
     teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
-    status: 'Selesai',
+    status: 'SELESAI',
     prioritas: 'Rendah',
     tanggal: '2026-10-20',
     catatanTeknisi: 'Kabel HDMI diganti dengan kabel 10m gold-plated yang baru.',
@@ -269,7 +271,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'ahmad.fauzi@mhs.unj.ac.id',
     pelaporTelepon: '081234567890',
     teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
-    status: 'Selesai',
+    status: 'SELESAI',
     prioritas: 'Sedang',
     tanggal: '2026-10-19',
     catatanTeknisi: 'Pipa pembuangan air tersumbat lendir, sudah dibersihkan dan dialirkan lancar.',
@@ -293,7 +295,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'ratna.sari@unj.ac.id',
     pelaporTelepon: '081298877665',
     teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
-    status: 'Dalam Perbaikan',
+    status: 'DALAM_PERBAIKAN',
     prioritas: 'Darurat',
     tanggal: '2026-10-24',
     catatanTeknisi:
@@ -313,7 +315,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'ahmad.fauzi@mhs.unj.ac.id',
     pelaporTelepon: '081234567890',
     teknisiNama: 'Hendra Saputra',
-    status: 'Selesai',
+    status: 'SELESAI',
     prioritas: 'Tinggi',
     tanggal: '2026-10-21',
     catatanTeknisi:
@@ -338,7 +340,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'hendro.wibowo@unj.ac.id',
     pelaporTelepon: '081211223344',
     teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
-    status: 'Menunggu Persetujuan',
+    status: 'MENUNGGU_PERSETUJUAN',
     prioritas: 'Sedang',
     tanggal: '2026-10-23',
     catatanTeknisi: 'Grounding panel audio sedang dipasang filter isolator impedansi.'
@@ -357,7 +359,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'bambang.irawan@unj.ac.id',
     pelaporTelepon: '081388990011',
     teknisiNama: '',
-    status: 'Menunggu',
+    status: 'MENUNGGU_VERIFIKASI',
     prioritas: 'Tinggi',
     tanggal: '2026-10-24'
   },
@@ -375,7 +377,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'siti.rahma@unj.ac.id',
     pelaporTelepon: '081398765432',
     teknisiNama: 'Tim Sarpras FT UNJ',
-    status: 'Selesai',
+    status: 'SELESAI',
     prioritas: 'Rendah',
     tanggal: '2026-10-18',
     catatanTeknisi: '15 unit kursi telah dilas ulang dan dipasang baut pengunci baja baru.',
@@ -398,7 +400,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'keamanan.a@unj.ac.id',
     pelaporTelepon: '081199887766',
     teknisiNama: 'Hendra Saputra',
-    status: 'Selesai',
+    status: 'SELESAI',
     prioritas: 'Darurat',
     tanggal: '2026-10-22',
     catatanTeknisi:
@@ -423,7 +425,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'rian.pratama@unj.ac.id',
     pelaporTelepon: '081555667788',
     teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
-    status: 'Dalam Perbaikan',
+    status: 'DALAM_PERBAIKAN',
     prioritas: 'Tinggi',
     tanggal: '2026-10-24',
     catatanTeknisi: 'Sedang dilakukan pengecekan modul PCB outdoor dan pengisian oli kompresor.'
@@ -441,7 +443,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'kepegawaian@unj.ac.id',
     pelaporTelepon: '081288776655',
     teknisiNama: 'Hendra Saputra',
-    status: 'Selesai',
+    status: 'SELESAI',
     prioritas: 'Sedang',
     tanggal: '2026-10-20',
     catatanTeknisi:
@@ -467,7 +469,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'dewi.lestari@unj.ac.id',
     pelaporTelepon: '081777889900',
     teknisiNama: '',
-    status: 'Menunggu',
+    status: 'MENUNGGU_VERIFIKASI',
     prioritas: 'Tinggi',
     tanggal: '2026-10-24'
   },
@@ -485,7 +487,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'lab.ft@unj.ac.id',
     pelaporTelepon: '081344556677',
     teknisiNama: 'Budi Santoso (Teknisi Sarpras FT UNJ)',
-    status: 'Dalam Perbaikan',
+    status: 'DALAM_PERBAIKAN',
     prioritas: 'Darurat',
     tanggal: '2026-10-24',
     catatanTeknisi:
@@ -504,7 +506,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'keamanan.pusat@unj.ac.id',
     pelaporTelepon: '081277889900',
     teknisiNama: '',
-    status: 'Menunggu',
+    status: 'MENUNGGU_VERIFIKASI',
     prioritas: 'Sedang',
     tanggal: '2026-10-24'
   },
@@ -522,7 +524,7 @@ export const MOCK_LAPORAN: LaporanItem[] = [
     pelaporEmail: 'bem.unj@mhs.unj.ac.id',
     pelaporTelepon: '081233445566',
     teknisiNama: 'Tim Sarpras FT UNJ',
-    status: 'Selesai',
+    status: 'SELESAI',
     prioritas: 'Rendah',
     tanggal: '2026-10-17',
     catatanTeknisi:

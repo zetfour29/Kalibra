@@ -34,6 +34,11 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Icons } from '@/components/icons';
 import { LaporanItem, StatusLaporan } from '@/lib/mock/unj-fix';
+import {
+  REPORT_STATUS_META,
+  normalizeReportStatus,
+  validateStatusTransition
+} from '@/lib/constants/report-status';
 import { fetchLaporanList, updateLaporanApi } from '@/lib/laporan-client';
 import ReportDetailDialog from '@/features/role-common/components/report-detail-dialog';
 import { StatusBadge } from '@/features/role-common/components/status-badge';
@@ -50,14 +55,15 @@ export default function LaporanDitugaskanPage() {
     fetchLaporanList()
       .then((list) =>
         setTasks(
-          list.filter(
-            (l) =>
-              l.teknisiNama.includes('Budi Santoso') ||
-              l.status === 'Menunggu' ||
-              l.status === 'Dalam Perbaikan' ||
-              l.status === 'Menunggu Persetujuan' ||
-              l.status === 'Selesai'
-          )
+          list.filter((l) => {
+            const st = normalizeReportStatus(l.status);
+            return (
+              st === 'DITUGASKAN' ||
+              st === 'DALAM_PERBAIKAN' ||
+              st === 'MENUNGGU_PERSETUJUAN' ||
+              st === 'SELESAI'
+            );
+          })
         )
       )
       .catch(() => {});
@@ -73,7 +79,7 @@ export default function LaporanDitugaskanPage() {
   // Update Status Dialog
   const [updateReport, setUpdateReport] = React.useState<LaporanItem | null>(null);
   const [updateOpen, setUpdateOpen] = React.useState(false);
-  const [newStatus, setNewStatus] = React.useState<StatusLaporan>('Diproses');
+  const [newStatus, setNewStatus] = React.useState<StatusLaporan>('DALAM_PERBAIKAN');
   const [catatan, setCatatan] = React.useState('');
   const [fotoPengerjaanPreview, setFotoPengerjaanPreview] = React.useState<string | null>(null);
   const [fotoPengerjaanName, setFotoPengerjaanName] = React.useState<string | null>(null);
@@ -106,7 +112,7 @@ export default function LaporanDitugaskanPage() {
     reader.onload = (event) => {
       const result = event.target?.result as string;
       setFotoPengerjaanPreview(result);
-      setNewStatus('Menunggu Persetujuan');
+      setNewStatus('MENUNGGU_PERSETUJUAN');
     };
     reader.readAsDataURL(file);
   };
@@ -127,7 +133,8 @@ export default function LaporanDitugaskanPage() {
         item.id.toLowerCase().includes(search.toLowerCase()) ||
         item.lokasi.toLowerCase().includes(search.toLowerCase());
 
-      const matchStatus = statusFilter === 'ALL' || item.status === statusFilter;
+      const matchStatus =
+        statusFilter === 'ALL' || normalizeReportStatus(item.status) === statusFilter;
 
       return matchSearch && matchStatus;
     });
@@ -138,16 +145,39 @@ export default function LaporanDitugaskanPage() {
     setDetailOpen(true);
   };
 
+  const handleStartRepair = async (e: React.MouseEvent, item: LaporanItem) => {
+    e.stopPropagation();
+    const check = validateStatusTransition({
+      currentStatus: normalizeReportStatus(item.status),
+      nextStatus: 'DALAM_PERBAIKAN',
+      actorRole: 'teknisi'
+    });
+    if (!check.valid) {
+      toast.error(check.error || 'Tidak dapat memulai pengerjaan.');
+      return;
+    }
+    try {
+      const updated = await updateLaporanApi(item.id, {
+        status: 'DALAM_PERBAIKAN',
+        catatanTeknisi: item.catatanTeknisi || 'Teknisi mulai mengerjakan perbaikan di lapangan.'
+      });
+      setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+      toast.success(`Tugas ${updated.id} dimulai (Status: Dalam Perbaikan).`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal memulai pengerjaan.');
+    }
+  };
+
   const handleOpenUpdate = (e: React.MouseEvent, item: LaporanItem) => {
     e.stopPropagation();
+    const current = normalizeReportStatus(item.status);
+    if (current !== 'DALAM_PERBAIKAN') {
+      setSelectedReport(item);
+      setDetailOpen(true);
+      return;
+    }
     setUpdateReport(item);
-    setNewStatus(
-      item.status === 'Menunggu' || item.status === 'Diproses'
-        ? 'Dalam Perbaikan'
-        : item.status === 'Selesai'
-          ? 'Menunggu Persetujuan'
-          : item.status
-    );
+    setNewStatus('MENUNGGU_PERSETUJUAN');
     setCatatan(item.catatanTeknisi || '');
     setFotoPengerjaanPreview(item.fotoPengerjaanUrl || null);
     setFotoPengerjaanName(item.fotoPengerjaanUrl ? 'Dokumentasi perbaikan terlampir' : null);
@@ -158,22 +188,22 @@ export default function LaporanDitugaskanPage() {
     e.preventDefault();
     if (!updateReport) return;
 
-    const finalStatus: StatusLaporan = fotoPengerjaanPreview
-      ? 'Menunggu Persetujuan'
-      : newStatus === 'Selesai'
-        ? 'Menunggu Persetujuan'
-        : newStatus;
+    const currentStatus = normalizeReportStatus(updateReport.status);
+    const finalStatus: StatusLaporan = 'MENUNGGU_PERSETUJUAN';
+    const finalCatatan = catatan.trim();
 
-    if (finalStatus === 'Menunggu Persetujuan' && !fotoPengerjaanPreview) {
-      toast.error('Harap unggah foto bukti hasil perbaikan sebelum mengajukan persetujuan Pimpinan.');
+    const check = validateStatusTransition({
+      currentStatus,
+      nextStatus: finalStatus,
+      actorRole: 'teknisi',
+      reason: finalCatatan,
+      fotoPengerjaanUrl: fotoPengerjaanPreview
+    });
+
+    if (!check.valid) {
+      toast.error(check.error || 'Validasi pengajuan selesai gagal.');
       return;
     }
-
-    const finalCatatan =
-      catatan ||
-      (finalStatus === 'Menunggu Persetujuan'
-        ? 'Perbaikan telah dilaksanakan dan foto bukti diunggah. Menunggu ACC Pimpinan.'
-        : 'Dalam penanganan teknisi di lapangan.');
 
     setUpdating(true);
     try {
@@ -184,7 +214,9 @@ export default function LaporanDitugaskanPage() {
       });
       setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
       setUpdateOpen(false);
-      toast.success(`Status laporan ${updated.id} berhasil disimpan ke database!`);
+      toast.success(
+        `Bukti perbaikan ${updated.id} disimpan! Status kini Menunggu Persetujuan Pimpinan.`
+      );
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Gagal memperbarui status laporan.');
     } finally {
@@ -205,7 +237,7 @@ export default function LaporanDitugaskanPage() {
           </div>
           <div className='flex items-center gap-2'>
             <Badge variant='outline' className='text-xs'>
-              {tasks.filter((t) => t.status !== 'Selesai').length} Tugas Berjalan
+              {tasks.filter((t) => normalizeReportStatus(t.status) !== 'SELESAI').length} Tugas Berjalan
             </Badge>
             <Button
               variant='default'
@@ -243,38 +275,19 @@ export default function LaporanDitugaskanPage() {
                 >
                   Semua
                 </Button>
-                <Button
-                  size='sm'
-                  variant={statusFilter === 'Menunggu' ? 'default' : 'outline'}
-                  onClick={() => setStatusFilter('Menunggu')}
-                  className='h-7 text-xs px-2.5'
-                >
-                  Menunggu
-                </Button>
-                <Button
-                  size='sm'
-                  variant={statusFilter === 'Dalam Perbaikan' ? 'default' : 'outline'}
-                  onClick={() => setStatusFilter('Dalam Perbaikan')}
-                  className='h-7 text-xs px-2.5'
-                >
-                  Dalam Perbaikan
-                </Button>
-                <Button
-                  size='sm'
-                  variant={statusFilter === 'Menunggu Persetujuan' ? 'default' : 'outline'}
-                  onClick={() => setStatusFilter('Menunggu Persetujuan')}
-                  className='h-7 text-xs px-2.5'
-                >
-                  Menunggu Persetujuan
-                </Button>
-                <Button
-                  size='sm'
-                  variant={statusFilter === 'Selesai' ? 'default' : 'outline'}
-                  onClick={() => setStatusFilter('Selesai')}
-                  className='h-7 text-xs px-2.5'
-                >
-                  Selesai
-                </Button>
+                {(['DITUGASKAN', 'DALAM_PERBAIKAN', 'MENUNGGU_PERSETUJUAN', 'SELESAI'] as StatusLaporan[]).map(
+                  (st) => (
+                    <Button
+                      key={st}
+                      size='sm'
+                      variant={statusFilter === st ? 'default' : 'outline'}
+                      onClick={() => setStatusFilter(st)}
+                      className='h-7 text-xs px-2.5'
+                    >
+                      {REPORT_STATUS_META[st].label}
+                    </Button>
+                  )
+                )}
               </div>
             </div>
           </CardHeader>
@@ -320,15 +333,37 @@ export default function LaporanDitugaskanPage() {
                       </TableCell>
                       <TableCell className='text-center'>{renderStatusBadge(item.status)}</TableCell>
                       <TableCell className='text-right' onClick={(e) => e.stopPropagation()}>
-                        <Button
-                          size='sm'
-                          variant='outline'
-                          className='h-7 text-xs px-2.5'
-                          onClick={(e) => handleOpenUpdate(e, item)}
-                        >
-                          <Icons.edit className='mr-1 size-3.5' />
-                          Update Status
-                        </Button>
+                        {normalizeReportStatus(item.status) === 'DITUGASKAN' ? (
+                          <Button
+                            size='sm'
+                            variant='default'
+                            className='h-7.5 rounded-md text-xs px-3'
+                            onClick={(e) => handleStartRepair(e, item)}
+                          >
+                            <Icons.tools className='mr-1.5 size-3.5' />
+                            Mulai Pengerjaan
+                          </Button>
+                        ) : normalizeReportStatus(item.status) === 'DALAM_PERBAIKAN' ? (
+                          <Button
+                            size='sm'
+                            variant='default'
+                            className='h-7.5 rounded-md text-xs px-3'
+                            onClick={(e) => handleOpenUpdate(e, item)}
+                          >
+                            <Icons.upload className='mr-1.5 size-3.5' />
+                            Ajukan Selesai
+                          </Button>
+                        ) : normalizeReportStatus(item.status) === 'MENUNGGU_PERSETUJUAN' ? (
+                          <span className='inline-flex items-center gap-1.5 text-xs text-muted-foreground'>
+                            <Icons.clock className='size-3.5 shrink-0' />
+                            Menunggu ACC
+                          </span>
+                        ) : (
+                          <span className='inline-flex items-center gap-1.5 text-xs text-muted-foreground'>
+                            <Icons.check className='size-3.5 text-primary shrink-0' />
+                            Arsip Tuntas
+                          </span>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))
@@ -410,17 +445,13 @@ export default function LaporanDitugaskanPage() {
                     value={newStatus}
                     onChange={(e) => setNewStatus(e.target.value as StatusLaporan)}
                   >
-                    <NativeSelectOption value='Dalam Perbaikan'>
-                      Dalam Perbaikan (Sedang Dikerjakan di Lapangan)
-                    </NativeSelectOption>
-                    <NativeSelectOption value='Menunggu Persetujuan'>
+                    <NativeSelectOption value='MENUNGGU_PERSETUJUAN'>
                       Menunggu Persetujuan (Perbaikan Rampung — Ajukan ACC Pimpinan)
                     </NativeSelectOption>
                   </NativeSelect>
                   <p className='text-[11px] text-muted-foreground'>
-                    {newStatus === 'Dalam Perbaikan'
-                      ? 'Laporan ditandai sedang dikerjakan aktif di lapangan.'
-                      : 'Foto bukti wajib terlampir. Status akhir menjadi Selesai setelah disetujui (ACC) oleh Pimpinan.'}
+                    Foto bukti after-repair dan catatan teknis wajib diisi. Status akhir menjadi{' '}
+                    <strong>Selesai (Closed)</strong> hanya setelah disetujui (ACC) oleh Pimpinan.
                   </p>
                 </div>
 

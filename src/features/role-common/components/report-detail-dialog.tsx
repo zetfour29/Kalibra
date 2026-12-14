@@ -16,7 +16,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
-import { LaporanItem, StatusLaporan } from '@/lib/mock/unj-fix';
+import { LaporanItem } from '@/lib/mock/unj-fix';
+import {
+  getReportStatusLabel,
+  normalizeReportStatus,
+  validateStatusTransition,
+  type StatusLaporan
+} from '@/lib/constants/report-status';
 import { toast } from 'sonner';
 
 import { StatusBadge } from './status-badge';
@@ -37,7 +43,7 @@ export default function ReportDetailDialog({
   onUpdateStatus
 }: ReportDetailDialogProps) {
   const [selectedStatus, setSelectedStatus] = React.useState<StatusLaporan>(
-    report?.status ?? 'Diproses'
+    report ? normalizeReportStatus(report.status) : 'SELESAI'
   );
   const [catatanPimpinan, setCatatanPimpinan] = React.useState(report?.catatanPimpinan || '');
   const [prevReport, setPrevReport] = React.useState(report);
@@ -45,17 +51,27 @@ export default function ReportDetailDialog({
   if (report !== prevReport) {
     setPrevReport(report);
     if (report) {
-      setSelectedStatus(report.status);
+      const normalized = normalizeReportStatus(report.status);
+      setSelectedStatus(normalized === 'MENUNGGU_PERSETUJUAN' ? 'SELESAI' : normalized);
       setCatatanPimpinan(report.catatanPimpinan || '');
     }
   }
 
   if (!report) return null;
 
+  const currentStatus = normalizeReportStatus(report.status);
+  const canPimpinanDecide = currentStatus === 'MENUNGGU_PERSETUJUAN';
+
   const handleApplyDecision = () => {
     if (!onUpdateStatus) return;
-    if (selectedStatus === 'Ditolak' && !catatanPimpinan.trim()) {
-      toast.error('Mohon cantumkan alasan penolakan pada catatan pimpinan.');
+    const check = validateStatusTransition({
+      currentStatus,
+      nextStatus: selectedStatus,
+      actorRole: 'pimpinan',
+      reason: catatanPimpinan.trim()
+    });
+    if (!check.valid) {
+      toast.error(check.error || 'Keputusan tidak valid.');
       return;
     }
     onUpdateStatus(report.id, selectedStatus, catatanPimpinan.trim() || undefined);
@@ -181,6 +197,51 @@ export default function ReportDetailDialog({
             </div>
           )}
 
+          {/* Alasan Penolakan (jika DITOLAK) */}
+          {currentStatus === 'DITOLAK' && (report.alasanPenolakan || report.catatanPimpinan) && (
+            <div className='rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs space-y-1'>
+              <div className='flex items-center gap-1.5 font-semibold text-destructive'>
+                <Icons.warning className='size-3.5' />
+                <span>Alasan Penolakan Laporan:</span>
+              </div>
+              <p className='text-foreground/90 leading-relaxed'>
+                {report.alasanPenolakan || report.catatanPimpinan}
+              </p>
+            </div>
+          )}
+
+          {/* Linimasa Riwayat Perubahan Status */}
+          {report.statusHistory && report.statusHistory.length > 0 && (
+            <div className='rounded-md border bg-muted/20 p-3 text-xs space-y-2'>
+              <span className='font-semibold text-foreground block'>
+                Riwayat Perubahan Status
+              </span>
+              <div className='space-y-2'>
+                {report.statusHistory.map((log, idx) => (
+                  <div
+                    key={`${log.timestamp}-${idx}`}
+                    className='flex items-start justify-between gap-2 border-l-2 border-primary/40 pl-2.5'
+                  >
+                    <div className='space-y-0.5'>
+                      <p className='font-medium text-foreground'>
+                        {getReportStatusLabel(log.toStatus)}{' '}
+                        <span className='text-muted-foreground font-normal'>
+                          oleh {log.actor}
+                        </span>
+                      </p>
+                      {log.catatan && (
+                        <p className='text-[11px] text-muted-foreground'>{log.catatan}</p>
+                      )}
+                    </div>
+                    <span className='text-[10px] text-muted-foreground whitespace-nowrap shrink-0'>
+                      {log.timestamp}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Catatan Pimpinan (jika sudah ada sebelumnya) */}
           {report.catatanPimpinan && !isPimpinan && (
             <div className='rounded-md border bg-muted/30 p-3 text-xs space-y-1.5'>
@@ -231,87 +292,95 @@ export default function ReportDetailDialog({
               </div>
 
               {/* Status Decision Buttons */}
-              <div className='space-y-1.5'>
-                <Label className='text-xs font-medium text-foreground'>
-                  Tetapkan Keputusan Pimpinan:
-                </Label>
-                <div className='grid grid-cols-1 sm:grid-cols-3 gap-2'>
-                  <Button
-                    type='button'
-                    size='sm'
-                    variant={selectedStatus === 'Selesai' ? 'default' : 'outline'}
-                    className='h-8.5 text-xs font-medium justify-center'
-                    onClick={() => setSelectedStatus('Selesai')}
-                  >
-                    <Icons.check className='mr-1.5 size-3.5' />
-                    Setujui (ACC → Selesai)
-                  </Button>
-                  <Button
-                    type='button'
-                    size='sm'
-                    variant={selectedStatus === 'Dalam Perbaikan' ? 'default' : 'outline'}
-                    className='h-8.5 text-xs font-medium justify-center'
-                    onClick={() => setSelectedStatus('Dalam Perbaikan')}
-                  >
-                    <Icons.refresh className='mr-1.5 size-3.5' />
-                    Revisi (Dalam Perbaikan)
-                  </Button>
-                  <Button
-                    type='button'
-                    size='sm'
-                    variant={selectedStatus === 'Ditolak' ? 'destructive' : 'outline'}
-                    className='h-8.5 text-xs font-medium justify-center'
-                    onClick={() => setSelectedStatus('Ditolak')}
-                  >
-                    <Icons.close className='mr-1.5 size-3.5' />
-                    Ditolak
-                  </Button>
-                </div>
-              </div>
+              {!canPimpinanDecide ? (
+                <p className='text-xs text-muted-foreground rounded-lg border bg-background p-3'>
+                  Keputusan ACC / Revisi / Tolak Pimpinan hanya aktif saat laporan berstatus{' '}
+                  <strong>Menunggu Persetujuan</strong>. Status saat ini:{' '}
+                  <strong>{getReportStatusLabel(currentStatus)}</strong>.
+                </p>
+              ) : (
+                <>
+                  <div className='space-y-1.5'>
+                    <Label className='text-xs font-medium text-foreground'>
+                      Tetapkan Keputusan Pimpinan:
+                    </Label>
+                    <div className='grid grid-cols-1 sm:grid-cols-3 gap-2'>
+                      <Button
+                        type='button'
+                        size='sm'
+                        variant={selectedStatus === 'SELESAI' ? 'default' : 'outline'}
+                        className='h-8.5 text-xs font-medium justify-center'
+                        onClick={() => setSelectedStatus('SELESAI')}
+                      >
+                        <Icons.check className='mr-1.5 size-3.5' />
+                        Setujui / ACC
+                      </Button>
+                      <Button
+                        type='button'
+                        size='sm'
+                        variant={selectedStatus === 'DALAM_PERBAIKAN' ? 'default' : 'outline'}
+                        className='h-8.5 text-xs font-medium justify-center'
+                        onClick={() => setSelectedStatus('DALAM_PERBAIKAN')}
+                      >
+                        <Icons.refresh className='mr-1.5 size-3.5' />
+                        Minta Revisi
+                      </Button>
+                      <Button
+                        type='button'
+                        size='sm'
+                        variant={selectedStatus === 'DITOLAK' ? 'destructive' : 'outline'}
+                        className='h-8.5 text-xs font-medium justify-center'
+                        onClick={() => setSelectedStatus('DITOLAK')}
+                      >
+                        <Icons.close className='mr-1.5 size-3.5' />
+                        Tolak Permanen
+                      </Button>
+                    </div>
+                  </div>
 
-              {/* Catatan Keputusan / Arahan Pimpinan */}
-              <div className='space-y-1.5'>
-                <div className='flex items-center justify-between'>
-                  <Label htmlFor='catatan-pimpinan' className='text-xs font-medium text-foreground'>
-                    Catatan & Arahan Pimpinan:
-                  </Label>
-                  {selectedStatus === 'Ditolak' ? (
-                    <span className='text-[11px] font-medium text-destructive'>
-                      *Wajib diisi bila ditolak
-                    </span>
-                  ) : (
-                    <span className='text-[11px] text-muted-foreground'>
-                      Opsional
-                    </span>
-                  )}
-                </div>
-                <Textarea
-                  id='catatan-pimpinan'
-                  placeholder={
-                    selectedStatus === 'Ditolak'
-                      ? 'Tuliskan alasan penolakan laporan ini secara jelas...'
-                      : selectedStatus === 'Selesai'
-                      ? 'Catatan verifikasi penyelesaian atau evaluasi sarpras...'
-                      : 'Instruksi / arahan khusus bagi teknisi Sarpras FT UNJ...'
-                  }
-                  value={catatanPimpinan}
-                  onChange={(e) => setCatatanPimpinan(e.target.value)}
-                  className='text-xs min-h-[72px] bg-background'
-                />
-              </div>
+                  {/* Catatan Keputusan / Arahan Pimpinan */}
+                  <div className='space-y-1.5'>
+                    <div className='flex items-center justify-between'>
+                      <Label htmlFor='catatan-pimpinan' className='text-xs font-medium text-foreground'>
+                        Catatan &amp; Alasan Keputusan Pimpinan:
+                      </Label>
+                      {selectedStatus === 'DITOLAK' || selectedStatus === 'DALAM_PERBAIKAN' ? (
+                        <span className='text-[11px] font-medium text-destructive'>
+                          *Wajib diisi untuk {selectedStatus === 'DITOLAK' ? 'Penolakan' : 'Revisi'}
+                        </span>
+                      ) : (
+                        <span className='text-[11px] text-muted-foreground'>Opsional</span>
+                      )}
+                    </div>
+                    <Textarea
+                      id='catatan-pimpinan'
+                      placeholder={
+                        selectedStatus === 'DITOLAK'
+                          ? 'Tuliskan alasan penolakan permanen secara jelas...'
+                          : selectedStatus === 'DALAM_PERBAIKAN'
+                            ? 'Tuliskan instruksi revisi yang harus diperbaiki ulang oleh teknisi...'
+                            : 'Catatan verifikasi penyelesaian atau evaluasi sarpras...'
+                      }
+                      value={catatanPimpinan}
+                      onChange={(e) => setCatatanPimpinan(e.target.value)}
+                      className='text-xs min-h-[72px] bg-background'
+                    />
+                  </div>
 
-              {/* Terapkan Button */}
-              <div className='pt-1 flex justify-end'>
-                <Button
-                  type='button'
-                  size='sm'
-                  onClick={handleApplyDecision}
-                  className='h-8.5 text-xs font-medium'
-                >
-                  <Icons.check className='mr-1.5 size-3.5' />
-                  Simpan Keputusan Pimpinan
-                </Button>
-              </div>
+                  {/* Terapkan Button */}
+                  <div className='pt-1 flex justify-end'>
+                    <Button
+                      type='button'
+                      size='sm'
+                      onClick={handleApplyDecision}
+                      className='h-8.5 text-xs font-medium'
+                    >
+                      <Icons.check className='mr-1.5 size-3.5' />
+                      Simpan Keputusan Pimpinan
+                    </Button>
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>

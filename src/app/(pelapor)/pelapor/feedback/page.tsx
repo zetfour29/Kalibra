@@ -18,6 +18,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Icons } from '@/components/icons';
 import { LaporanItem } from '@/lib/mock/unj-fix';
+import { canSubmitFeedback } from '@/lib/constants/report-status';
 import { fetchLaporanList } from '@/lib/laporan-client';
 import { createFeedbackApi, fetchFeedbackList } from '@/lib/feedback-client';
 import PeekRating from '@/components/ui/PeekRating';
@@ -50,7 +51,7 @@ export default function PelaporFeedbackPage() {
   const [feedbacks, setFeedbacks] = React.useState<FeedbackItem[]>([]);
 
   const completedReports = React.useMemo(
-    () => reports.filter((r) => r.status === 'Selesai'),
+    () => reports.filter((r) => canSubmitFeedback(r.status)),
     [reports]
   );
 
@@ -68,7 +69,7 @@ export default function PelaporFeedbackPage() {
     ])
       .then(([loadedReports, loadedFeedbacks]) => {
         setReports(loadedReports);
-        const done = loadedReports.filter((r) => r.status === 'Selesai');
+        const done = loadedReports.filter((r) => canSubmitFeedback(r.status));
         if (done.length > 0) {
           setSelectedReportId(done[0].id);
         }

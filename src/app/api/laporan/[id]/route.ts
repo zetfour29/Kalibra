@@ -5,16 +5,15 @@ import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth/server-session';
 import { mapLaporanRowToItem } from '@/lib/laporan-db';
 import { formatWaktuLaporWib } from '@/lib/format-waktu';
+import {
+  canSubmitFeedback,
+  createStatusHistoryEntry,
+  normalizeReportStatus,
+  parseStatusHistory,
+  validateStatusTransition,
+  type ActorRole
+} from '@/lib/constants/report-status';
 import { sanitizeInput } from '@/lib/security';
-
-const ALLOWED_STATUS = new Set([
-  'Menunggu',
-  'Diproses',
-  'Dalam Perbaikan',
-  'Menunggu Persetujuan',
-  'Selesai',
-  'Ditolak'
-]);
 
 const ALLOWED_PRIORITAS = new Set(['Rendah', 'Sedang', 'Tinggi', 'Darurat']);
 const MAX_IMAGE_URL_LEN = 7_500_000;
@@ -98,11 +97,13 @@ export async function PATCH(
     }
 
     const body = await request.json();
+    const now = Date.now();
+    const currentStatus = normalizeReportStatus(existing.status);
     const updateData: Record<string, unknown> = {
-      updated_at: BigInt(Date.now())
+      updated_at: BigInt(now)
     };
 
-    // Feedback hanya boleh dikirim oleh pemilik laporan (atau super_admin) pada laporan yang Selesai
+    // 1. Feedback hanya boleh dikirim oleh pemilik laporan (atau super_admin) pada laporan SELESAI
     if (body.feedback && typeof body.feedback === 'object') {
       const isOwner =
         existing.pelapor_id === user.id ||
@@ -114,9 +115,12 @@ export async function PATCH(
           { status: 403 }
         );
       }
-      if (existing.status !== 'Selesai') {
+      if (!canSubmitFeedback(currentStatus)) {
         return NextResponse.json(
-          { success: false, message: 'Feedback hanya dapat diberikan pada laporan yang telah Selesai.' },
+          {
+            success: false,
+            message: 'Feedback hanya dapat diberikan pada laporan yang telah berstatus Selesai (Closed).'
+          },
           { status: 400 }
         );
       }
@@ -130,44 +134,116 @@ export async function PATCH(
       }
       updateData.feedback_rating = rating;
       updateData.feedback_komentar = sanitizeInput(String(body.feedback.komentar ?? '')).trim();
-      updateData.feedback_tanggal = formatWaktuLaporWib(Date.now());
+      updateData.feedback_tanggal = formatWaktuLaporWib(now);
     }
 
-    // Update operasional (hanya untuk teknisi, pimpinan, super_admin)
+    // 2. Update operasional (hanya untuk teknisi, pimpinan, super_admin)
     const isStaff =
       user.role === 'teknisi' || user.role === 'pimpinan' || user.role === 'super_admin';
 
     if (isStaff) {
-      if (typeof body.status === 'string' && ALLOWED_STATUS.has(body.status)) {
-        updateData.status = body.status;
+      const nextFotoUrl =
+        typeof body.fotoPengerjaanUrl === 'string' && body.fotoPengerjaanUrl.trim().length > 0
+          ? sanitizeSafeImageUrl(body.fotoPengerjaanUrl)
+          : existing.foto_pengerjaan_url;
+
+      if (
+        typeof body.fotoPengerjaanUrl === 'string' &&
+        body.fotoPengerjaanUrl.trim().length > 0 &&
+        !nextFotoUrl
+      ) {
+        return NextResponse.json(
+          { success: false, message: 'Format atau ukuran foto bukti pengerjaan tidak valid.' },
+          { status: 400 }
+        );
       }
+
+      const cleanCatatanTeknisi =
+        typeof body.catatanTeknisi === 'string'
+          ? sanitizeInput(body.catatanTeknisi).trim()
+          : undefined;
+      const cleanCatatanPimpinan =
+        typeof body.catatanPimpinan === 'string'
+          ? sanitizeInput(body.catatanPimpinan).trim()
+          : undefined;
+      const cleanAlasanPenolakan =
+        typeof body.alasanPenolakan === 'string'
+          ? sanitizeInput(body.alasanPenolakan).trim()
+          : undefined;
+      const cleanReason =
+        typeof body.reason === 'string'
+          ? sanitizeInput(body.reason).trim()
+          : cleanAlasanPenolakan || cleanCatatanPimpinan || cleanCatatanTeknisi || '';
+      const cleanTeknisiNama =
+        typeof body.teknisiNama === 'string'
+          ? sanitizeInput(body.teknisiNama).trim()
+          : existing.teknisi_nama;
+
+      if (typeof body.status === 'string' && body.status.trim().length > 0) {
+        const nextStatus = normalizeReportStatus(body.status);
+        const check = validateStatusTransition({
+          currentStatus,
+          nextStatus,
+          actorRole: user.role as ActorRole,
+          reason: cleanReason,
+          fotoPengerjaanUrl: nextFotoUrl,
+          teknisiNama: cleanTeknisiNama
+        });
+
+        if (!check.valid) {
+          return NextResponse.json(
+            { success: false, message: check.error || 'Transisi status tidak diizinkan.' },
+            { status: 400 }
+          );
+        }
+
+        updateData.status = nextStatus;
+
+        // Append state-machine audit log
+        const existingHistory = parseStatusHistory(existing.status_history);
+        const newEntry = createStatusHistoryEntry({
+          actor: user.nama,
+          actorRole: user.role as ActorRole,
+          fromStatus: currentStatus,
+          toStatus: nextStatus,
+          catatan:
+            cleanReason ||
+            (nextStatus === 'DITUGASKAN'
+              ? `Ditugaskan ke ${cleanTeknisiNama}`
+              : nextStatus === 'DALAM_PERBAIKAN'
+                ? 'Teknisi mulai mengerjakan perbaikan di lapangan.'
+                : nextStatus === 'SELESAI'
+                  ? 'Perbaikan disetujui (ACC) oleh Pimpinan.'
+                  : undefined),
+          timestampMs: now
+        });
+        updateData.status_history = JSON.stringify([...existingHistory, newEntry]);
+      }
+
       if (typeof body.prioritas === 'string' && ALLOWED_PRIORITAS.has(body.prioritas)) {
         updateData.prioritas = body.prioritas;
       }
       if (typeof body.teknisiNama === 'string') {
-        updateData.teknisi_nama = sanitizeInput(body.teknisiNama).trim() || 'Belum ditugaskan';
+        updateData.teknisi_nama = cleanTeknisiNama || 'Belum ditugaskan';
       }
       if (typeof body.teknisiId === 'string') {
         updateData.teknisi_id = body.teknisiId;
       }
-      if (typeof body.catatanTeknisi === 'string') {
-        updateData.catatan_teknisi = sanitizeInput(body.catatanTeknisi).trim();
+      if (cleanCatatanTeknisi !== undefined) {
+        updateData.catatan_teknisi = cleanCatatanTeknisi;
       }
-      if (typeof body.catatanPimpinan === 'string') {
-        updateData.catatan_pimpinan = sanitizeInput(body.catatanPimpinan).trim();
+      if (cleanCatatanPimpinan !== undefined) {
+        updateData.catatan_pimpinan = cleanCatatanPimpinan;
       }
-      if (typeof body.alasanPenolakan === 'string') {
-        updateData.alasan_penolakan = sanitizeInput(body.alasanPenolakan).trim();
+      if (cleanAlasanPenolakan !== undefined) {
+        updateData.alasan_penolakan = cleanAlasanPenolakan;
       }
-      if (typeof body.fotoPengerjaanUrl === 'string' && body.fotoPengerjaanUrl.trim().length > 0) {
-        const safeUrl = sanitizeSafeImageUrl(body.fotoPengerjaanUrl);
-        if (!safeUrl) {
-          return NextResponse.json(
-            { success: false, message: 'Format atau ukuran foto bukti pengerjaan tidak valid.' },
-            { status: 400 }
-          );
-        }
-        updateData.foto_pengerjaan_url = safeUrl;
+      if (
+        typeof body.fotoPengerjaanUrl === 'string' &&
+        body.fotoPengerjaanUrl.trim().length > 0 &&
+        nextFotoUrl
+      ) {
+        updateData.foto_pengerjaan_url = nextFotoUrl;
       }
     } else if (!body.feedback) {
       return NextResponse.json(

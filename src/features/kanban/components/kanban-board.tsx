@@ -26,7 +26,7 @@ export function KanbanBoard() {
     return (
       <div className='w-full overflow-x-auto rounded-md pb-4'>
         <div className='flex flex-col items-start gap-4 md:flex-row'>
-          {['backlog', 'inProgress', 'done'].map((col) => (
+          {['DITUGASKAN', 'DALAM_PERBAIKAN', 'MENUNGGU_PERSETUJUAN', 'SELESAI'].map((col) => (
             <div
               key={col}
               className='w-full shrink-0 md:w-[320px] rounded-md border bg-card p-3 shadow-xs space-y-3 min-h-[300px] opacity-60'

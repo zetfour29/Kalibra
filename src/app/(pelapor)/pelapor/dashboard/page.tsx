@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/table';
 import { Icons } from '@/components/icons';
 import { LaporanItem } from '@/lib/mock/unj-fix';
+import { normalizeReportStatus } from '@/lib/constants/report-status';
 import { fetchLaporanList } from '@/lib/laporan-client';
 import ReportDetailDialog from '@/features/role-common/components/report-detail-dialog';
 import { StatusBadge } from '@/features/role-common/components/status-badge';
@@ -66,13 +67,11 @@ export default function PelaporDashboardPage() {
   }, []);
 
   const total = myReports.length;
-  const diproses = myReports.filter(
-    (l) =>
-      l.status === 'Diproses' ||
-      l.status === 'Dalam Perbaikan' ||
-      l.status === 'Menunggu Persetujuan'
-  ).length;
-  const selesai = myReports.filter((l) => l.status === 'Selesai').length;
+  const diproses = myReports.filter((l) => {
+    const st = normalizeReportStatus(l.status);
+    return st === 'DITUGASKAN' || st === 'DALAM_PERBAIKAN' || st === 'MENUNGGU_PERSETUJUAN';
+  }).length;
+  const selesai = myReports.filter((l) => normalizeReportStatus(l.status) === 'SELESAI').length;
 
   const handleRowClick = (item: LaporanItem) => {
     setSelectedReport(item);
