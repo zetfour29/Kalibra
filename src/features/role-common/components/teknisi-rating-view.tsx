@@ -7,7 +7,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
-import { getTeknisiSatisfaction, type FeedbackReviewEntry } from '@/lib/laporan-stats';
+import {
+  computeSatisfactionSummary,
+  type FeedbackReviewEntry
+} from '@/lib/laporan-stats';
+import { fetchFeedbackList, toFeedbackReviewEntry } from '@/lib/feedback-client';
 
 interface TeknisiRatingViewProps {
   teknisiName?: string;
@@ -32,10 +36,18 @@ function renderStars(rating: number, sizeClass = 'size-4') {
 }
 
 export default function TeknisiRatingView({
-  teknisiName = 'Budi Santoso'
+  teknisiName: _teknisiName = 'Budi Santoso'
 }: TeknisiRatingViewProps) {
   const [starFilter, setStarFilter] = React.useState<number | 'ALL'>('ALL');
-  const summary = React.useMemo(() => getTeknisiSatisfaction(teknisiName), [teknisiName]);
+  const [reviews, setReviews] = React.useState<FeedbackReviewEntry[]>([]);
+
+  React.useEffect(() => {
+    fetchFeedbackList({ target: 'teknisi' })
+      .then((list) => setReviews(list.map(toFeedbackReviewEntry)))
+      .catch(() => {});
+  }, []);
+
+  const summary = React.useMemo(() => computeSatisfactionSummary(reviews), [reviews]);
 
   // Hitung jumlah tag pujian terbanyak (gaya rating driver Shopee/Ojol)
   const complimentCounts = React.useMemo(() => {

@@ -18,7 +18,8 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Icons } from '@/components/icons';
 import { LaporanItem } from '@/lib/mock/unj-fix';
-import { fetchLaporanList, updateLaporanApi } from '@/lib/laporan-client';
+import { fetchLaporanList } from '@/lib/laporan-client';
+import { createFeedbackApi, fetchFeedbackList } from '@/lib/feedback-client';
 import PeekRating from '@/components/ui/PeekRating';
 import { toast } from 'sonner';
 
@@ -61,29 +62,32 @@ export default function PelaporFeedbackPage() {
   const [isSubmitting, setIsSubmitting] = React.useState<boolean>(false);
 
   React.useEffect(() => {
-    fetchLaporanList({ mine: true })
-      .then((list) => (list.length > 0 ? list : fetchLaporanList()))
-      .then((loaded) => {
-        setReports(loaded);
-        const done = loaded.filter((r) => r.status === 'Selesai');
+    Promise.all([
+      fetchLaporanList({ mine: true }).catch(() => []),
+      fetchFeedbackList({ mine: true }).catch(() => [])
+    ])
+      .then(([loadedReports, loadedFeedbacks]) => {
+        setReports(loadedReports);
+        const done = loadedReports.filter((r) => r.status === 'Selesai');
         if (done.length > 0) {
           setSelectedReportId(done[0].id);
         }
-        const initialFeedbacks: FeedbackItem[] = done
-          .filter((r) => Boolean(r.feedback))
-          .map((r) => ({
-            id: `FDB-${r.id}`,
-            reportId: r.id,
-            reportJudul: r.judul,
-            kategori: r.kategori,
-            lokasi: r.lokasi,
-            teknisiNama: r.teknisiNama || 'Tim Teknisi Sarpras FT UNJ',
-            rating: r.feedback!.rating,
-            komentar: r.feedback!.komentar,
-            tanggal: r.feedback!.tanggal,
-            tags: ['Penanganan Rapi', 'Fasilitas Berfungsi Normal']
-          }));
-        setFeedbacks(initialFeedbacks);
+        const mappedFeedbacks: FeedbackItem[] = loadedFeedbacks.map((fb) => ({
+          id: fb.id,
+          reportId:
+            fb.reportId === 'KALIBRA-UMUM' || fb.reportId === 'TEKNISI-UMUM'
+              ? undefined
+              : fb.reportId,
+          reportJudul: fb.judul,
+          kategori: fb.kategori,
+          lokasi: fb.lokasi,
+          teknisiNama: fb.teknisiNama,
+          rating: fb.rating,
+          komentar: fb.komentar,
+          tanggal: fb.tanggal,
+          tags: fb.tags.length > 0 ? fb.tags : ['Penanganan Rapi']
+        }));
+        setFeedbacks(mappedFeedbacks);
       })
       .catch(() => {});
   }, []);
@@ -122,43 +126,62 @@ export default function PelaporFeedbackPage() {
 
     setIsSubmitting(true);
     try {
-      const today = new Date().toISOString().split('T')[0];
+      const target = selectedReportId === 'GENERAL' ? 'kalibra' : 'teknisi';
+      const saved = await createFeedbackApi({
+        target,
+        reportId: selectedReport ? selectedReport.id : undefined,
+        rating,
+        komentar: komentar.trim(),
+        tags: selectedTags
+      });
 
       if (selectedReport) {
-        const updated = await updateLaporanApi(selectedReport.id, {
-          feedback: { rating, komentar: komentar.trim() }
-        });
-        setReports((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+        setReports((prev) =>
+          prev.map((r) =>
+            r.id === selectedReport.id
+              ? {
+                  ...r,
+                  feedback: {
+                    rating: saved.rating,
+                    komentar: saved.komentar,
+                    tanggal: saved.tanggal
+                  }
+                }
+              : r
+          )
+        );
       }
 
-      const targetJudul = selectedReport
-        ? selectedReport.judul
-        : 'Feedback Umum Pelayanan Fasilitas Sarpras FT UNJ';
-      const targetKategori = selectedReport ? selectedReport.kategori : 'Umum';
-      const targetLokasi = selectedReport ? selectedReport.lokasi : 'Kampus UNJ';
-      const targetTeknisi =
-        selectedReport?.teknisiNama || 'Subbagian Umum & Sarana Prasarana FT UNJ';
-
       setFeedbacks((prev) => {
-        const filtered = prev.filter((f) => f.reportId !== selectedReportId);
+        const filtered = selectedReport
+          ? prev.filter((f) => f.reportId !== selectedReport.id)
+          : prev;
         return [
           {
-            id: `FDB-${selectedReportId}-${Date.now()}`,
-            reportId: selectedReportId === 'GENERAL' ? undefined : selectedReportId,
-            reportJudul: targetJudul,
-            kategori: targetKategori,
-            lokasi: targetLokasi,
-            teknisiNama: targetTeknisi,
-            rating,
-            komentar: komentar.trim(),
-            tanggal: today,
-            tags: selectedTags
+            id: saved.id,
+            reportId:
+              saved.reportId === 'KALIBRA-UMUM' || saved.reportId === 'TEKNISI-UMUM'
+                ? undefined
+                : saved.reportId,
+            reportJudul: saved.judul,
+            kategori: saved.kategori,
+            lokasi: saved.lokasi,
+            teknisiNama: saved.teknisiNama,
+            rating: saved.rating,
+            komentar: saved.komentar,
+            tanggal: saved.tanggal,
+            tags: saved.tags
           },
           ...filtered
         ];
       });
 
-      toast.success('Terima kasih! Feedback Anda berhasil disimpan ke database.');
+      setKomentar('');
+      toast.success(
+        target === 'kalibra'
+          ? 'Feedback untuk Sistem KALIBRA berhasil disimpan dan masuk ke Dashboard Pimpinan & Admin!'
+          : 'Feedback untuk Teknisi berhasil disimpan dan langsung masuk ke Dashboard Teknisi!'
+      );
       setActiveTab('history');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Gagal menyimpan feedback ke database.');
@@ -413,7 +436,27 @@ export default function PelaporFeedbackPage() {
                             );
                           })}
 
-                          {/* Opsi Umum */}
+                          {/* Opsi Feedback Umum untuk Teknisi */}
+                          <button
+                            type='button'
+                            onClick={() => handleSelectReport('GENERAL_TEKNISI')}
+                            className={`text-left p-3 rounded-lg border transition-all text-xs space-y-1 ${
+                              selectedReportId === 'GENERAL_TEKNISI'
+                                ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                                : 'border-border hover:bg-muted/50'
+                            }`}
+                          >
+                            <div className='flex items-center justify-between'>
+                              <span className='font-semibold text-primary'>Feedback Teknisi</span>
+                              <Badge variant='outline' className='text-[10px]'>
+                                Tim Teknisi
+                              </Badge>
+                            </div>
+                            <p className='font-medium text-foreground'>Ulasan Umum Kinerja Teknisi</p>
+                            <p className='text-muted-foreground text-[11px]'>Masuk langsung ke Dashboard Teknisi</p>
+                          </button>
+
+                          {/* Opsi Feedback Umum untuk Sistem KALIBRA */}
                           <button
                             type='button'
                             onClick={() => handleSelectReport('GENERAL')}
@@ -424,13 +467,13 @@ export default function PelaporFeedbackPage() {
                             }`}
                           >
                             <div className='flex items-center justify-between'>
-                              <span className='font-semibold text-primary'>Feedback Umum</span>
+                              <span className='font-semibold text-primary'>Feedback KALIBRA</span>
                               <Badge variant='outline' className='text-[10px]'>
-                                Fasilitas Sarpras FT UNJ
+                                Sistem &amp; Layanan
                               </Badge>
                             </div>
-                            <p className='font-medium text-foreground'>Saran Umum Kampus UNJ</p>
-                            <p className='text-muted-foreground text-[11px]'>Ulasan sarana umum tanpa nomor tiket</p>
+                            <p className='font-medium text-foreground'>Saran Umum Aplikasi KALIBRA</p>
+                            <p className='text-muted-foreground text-[11px]'>Masuk ke Dashboard Pimpinan &amp; Admin</p>
                           </button>
                         </div>
                       </div>

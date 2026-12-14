@@ -15,8 +15,10 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Icons } from '@/components/icons';
-import { getSystemMetrics } from '@/lib/laporan-stats';
+import { computeSatisfactionSummary, getSystemMetrics } from '@/lib/laporan-stats';
 import { fetchLaporanList } from '@/lib/laporan-client';
+import { fetchFeedbackList, toFeedbackReviewEntry } from '@/lib/feedback-client';
+import type { FeedbackApiEntry } from '@/app/api/feedback/route';
 import type { LaporanItem } from '@/lib/mock/unj-fix';
 import {
   PimpinanBarGraph,
@@ -27,10 +29,15 @@ import {
 
 export default function PimpinanDashboardPage() {
   const [reports, setReports] = React.useState<LaporanItem[]>([]);
+  const [feedbackEntries, setFeedbackEntries] = React.useState<FeedbackApiEntry[]>([]);
 
   React.useEffect(() => {
     fetchLaporanList()
       .then((list) => setReports(list))
+      .catch(() => {});
+
+    fetchFeedbackList()
+      .then((list) => setFeedbackEntries(list))
       .catch(() => {});
   }, []);
 
@@ -38,7 +45,13 @@ export default function PimpinanDashboardPage() {
     () => getSystemMetrics(reports.length > 0 ? reports : undefined),
     [reports]
   );
-  const { satisfaction } = metrics;
+  const satisfaction = React.useMemo(
+    () =>
+      feedbackEntries.length > 0
+        ? computeSatisfactionSummary(feedbackEntries.map(toFeedbackReviewEntry))
+        : metrics.satisfaction,
+    [feedbackEntries, metrics.satisfaction]
+  );
 
   const summaryCards = [
     {

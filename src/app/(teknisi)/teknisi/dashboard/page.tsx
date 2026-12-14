@@ -25,7 +25,8 @@ import {
 import { Icons } from '@/components/icons';
 import { LaporanItem } from '@/lib/mock/unj-fix';
 import { fetchLaporanList } from '@/lib/laporan-client';
-import { getTeknisiSatisfaction } from '@/lib/laporan-stats';
+import { fetchFeedbackList, toFeedbackReviewEntry } from '@/lib/feedback-client';
+import { computeSatisfactionSummary, type FeedbackReviewEntry } from '@/lib/laporan-stats';
 import ReportDetailDialog from '@/features/role-common/components/report-detail-dialog';
 import { StatusBadge } from '@/features/role-common/components/status-badge';
 import { cn } from '@/lib/utils';
@@ -39,10 +40,15 @@ export default function TeknisiDashboardPage() {
   const [detailOpen, setDetailOpen] = React.useState(false);
 
   const [allReports, setAllReports] = React.useState<LaporanItem[]>([]);
+  const [teknisiReviews, setTeknisiReviews] = React.useState<FeedbackReviewEntry[]>([]);
 
   React.useEffect(() => {
     fetchLaporanList()
       .then((list) => setAllReports(list))
+      .catch(() => {});
+
+    fetchFeedbackList({ target: 'teknisi' })
+      .then((list) => setTeknisiReviews(list.map(toFeedbackReviewEntry)))
       .catch(() => {});
   }, []);
 
@@ -68,8 +74,8 @@ export default function TeknisiDashboardPage() {
   ).length;
   const selesai = myTasks.filter((t) => t.status === 'Selesai').length;
   const ratingSummary = React.useMemo(
-    () => getTeknisiSatisfaction('Budi Santoso', allReports.length > 0 ? allReports : undefined),
-    [allReports]
+    () => computeSatisfactionSummary(teknisiReviews),
+    [teknisiReviews]
   );
 
   const handleRowClick = (item: LaporanItem) => {

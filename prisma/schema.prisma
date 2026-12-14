@@ -119,3 +119,29 @@ model Laporan {
   @@index([created_at])
   @@map("laporan")
 }
+
+model Feedback {
+  id            String  @id @default(uuid())
+  target        String  @default("teknisi") // "teknisi" | "kalibra"
+  laporan_id    String?
+  judul         String
+  kategori      String  @default("Umum")
+  gedung        String  @default("Kampus FT UNJ")
+  ruang         String  @default("Layanan Umum")
+  lokasi        String  @default("Kampus FT UNJ")
+  pelapor_id    String?
+  pelapor_nama  String
+  pelapor_email String
+  teknisi_nama  String  @default("Tim Teknisi Sarpras FT UNJ")
+  rating        Int
+  komentar      String
+  tags          String  @default("[]")
+  tanggal       String
+  created_at    BigInt
+
+  @@index([target])
+  @@index([laporan_id])
+  @@index([pelapor_id])
+  @@index([created_at])
+  @@map("feedback")
+}

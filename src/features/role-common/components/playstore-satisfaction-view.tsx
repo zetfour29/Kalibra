@@ -9,9 +9,10 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
-import { getSystemMetrics } from '@/lib/laporan-stats';
-import { fetchLaporanList } from '@/lib/laporan-client';
-import { DAFTAR_GEDUNG, type LaporanItem } from '@/lib/mock/unj-fix';
+import { computeSatisfactionSummary } from '@/lib/laporan-stats';
+import { fetchFeedbackList, toFeedbackReviewEntry } from '@/lib/feedback-client';
+import type { FeedbackApiEntry } from '@/app/api/feedback/route';
+import { DAFTAR_GEDUNG } from '@/lib/mock/unj-fix';
 import { APP_NAME } from '@/lib/brand';
 
 interface PlaystoreSatisfactionViewProps {
@@ -37,19 +38,24 @@ function renderStars(rating: number, sizeClass = 'size-4') {
 }
 
 export default function PlaystoreSatisfactionView({ portalLabel }: PlaystoreSatisfactionViewProps) {
-  const [reports, setReports] = React.useState<LaporanItem[]>([]);
+  const [feedbackEntries, setFeedbackEntries] = React.useState<FeedbackApiEntry[]>([]);
+  const [targetFilter, setTargetFilter] = React.useState<'ALL' | 'kalibra' | 'teknisi'>('ALL');
 
   React.useEffect(() => {
-    fetchLaporanList()
-      .then((list) => setReports(list))
+    fetchFeedbackList()
+      .then((list) => setFeedbackEntries(list))
       .catch(() => {});
   }, []);
 
-  const metrics = React.useMemo(
-    () => getSystemMetrics(reports.length > 0 ? reports : undefined),
-    [reports]
+  const scopedEntries = React.useMemo(() => {
+    if (targetFilter === 'ALL') return feedbackEntries;
+    return feedbackEntries.filter((f) => f.target === targetFilter);
+  }, [feedbackEntries, targetFilter]);
+
+  const satisfaction = React.useMemo(
+    () => computeSatisfactionSummary(scopedEntries.map(toFeedbackReviewEntry)),
+    [scopedEntries]
   );
-  const { satisfaction } = metrics;
 
   const [starFilter, setStarFilter] = React.useState<number | 'ALL'>('ALL');
   const [gedungFilter, setGedungFilter] = React.useState<string>('ALL');
@@ -130,7 +136,8 @@ export default function PlaystoreSatisfactionView({ portalLabel }: PlaystoreSati
                     {satisfaction.csatPercentage}% Puas
                   </Badge>
                   <Badge variant='outline' className='text-xs'>
-                    {metrics.selesaiCount} Tiket Tuntas
+                    {feedbackEntries.filter((f) => f.target === 'kalibra').length} KALIBRA •{' '}
+                    {feedbackEntries.filter((f) => f.target === 'teknisi').length} Teknisi
                   </Badge>
                 </div>
               </div>
@@ -218,6 +225,33 @@ export default function PlaystoreSatisfactionView({ portalLabel }: PlaystoreSati
                   </Button>
                 ))}
               </div>
+            </div>
+
+            <div className='flex items-center gap-1.5 flex-wrap'>
+              <Button
+                size='sm'
+                variant={targetFilter === 'ALL' ? 'default' : 'outline'}
+                className='h-7.5 text-xs px-3'
+                onClick={() => setTargetFilter('ALL')}
+              >
+                Semua Tujuan ({feedbackEntries.length})
+              </Button>
+              <Button
+                size='sm'
+                variant={targetFilter === 'kalibra' ? 'default' : 'outline'}
+                className='h-7.5 text-xs px-3'
+                onClick={() => setTargetFilter('kalibra')}
+              >
+                Feedback KALIBRA ({feedbackEntries.filter((f) => f.target === 'kalibra').length})
+              </Button>
+              <Button
+                size='sm'
+                variant={targetFilter === 'teknisi' ? 'default' : 'outline'}
+                className='h-7.5 text-xs px-3'
+                onClick={() => setTargetFilter('teknisi')}
+              >
+                Feedback Teknisi ({feedbackEntries.filter((f) => f.target === 'teknisi').length})
+              </Button>
             </div>
 
             <div className='grid grid-cols-1 sm:grid-cols-2 gap-2.5'>
