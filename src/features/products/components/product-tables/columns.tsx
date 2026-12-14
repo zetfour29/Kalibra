@@ -15,8 +15,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { updateProduct } from '../../api/service';
 import { productKeys } from '../../api/queries';
 import { formatWaktuLaporWib } from '@/lib/format-waktu';
-import { StatusBadge } from '@/features/role-common/components/status-badge';
-import { CellAction } from './cell-action';
+import { AdminStatusActionCell, CellAction } from './cell-action';
 import { CATEGORY_OPTIONS } from './options';
 
 const URGENSI_OPTIONS: UrgensiLaporan[] = ['Rendah', 'Sedang', 'Tinggi', 'Darurat'];
@@ -120,9 +119,7 @@ export const columns: ColumnDef<DataTableFeatures, Product>[] = [
     id: 'status',
     accessorKey: 'status',
     header: 'STATUS LAPORAN',
-    cell: ({ row }) => (
-      <StatusBadge status={row.original.status || 'MENUNGGU_VERIFIKASI'} />
-    )
+    cell: ({ row }) => <AdminStatusActionCell data={row.original} />
   },
   {
     id: 'prioritas',

@@ -33,6 +33,7 @@ import {
   normalizeReportStatus,
   validateStatusTransition
 } from '@/lib/constants/report-status';
+import { StatusBadge } from '@/features/role-common/components/status-badge';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
@@ -54,35 +55,36 @@ function getAvailabilityBadgeClass(status: KetersediaanTeknisi): string {
   return 'border-destructive/30 bg-destructive/10 text-destructive';
 }
 
-export function CellAction({ data }: CellActionProps) {
-  const [open, setOpen] = useState(false);
-  const [assignOpen, setAssignOpen] = useState(false);
-  const [actionMode, setActionMode] = useState<'assign' | 'reject'>('assign');
+interface AdminVerifyAssignDialogProps {
+  data: Product;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  initialMode?: 'assign' | 'reject';
+}
+
+export function AdminVerifyAssignDialog({
+  data,
+  open,
+  onOpenChange,
+  initialMode = 'assign'
+}: AdminVerifyAssignDialogProps) {
+  const [actionMode, setActionMode] = useState<'assign' | 'reject'>(initialMode);
   const [selectedUrgensi, setSelectedUrgensi] = useState<UrgensiLaporan>(
     data.prioritas || 'Sedang'
   );
   const [selectedTeknisiId, setSelectedTeknisiId] = useState<string>(TEKNISI_MASTER[0].id);
   const [alasanPenolakan, setAlasanPenolakan] = useState<string>(data.alasanPenolakan || '');
-  const router = useRouter();
+  const [prevOpen, setPrevOpen] = useState(open);
   const queryClient = useQueryClient();
 
-  const deleteMutation = useMutation({
-    ...deleteProductMutation,
-    onSuccess: () => {
-      toast.success('Laporan fasilitas berhasil dihapus');
-      setOpen(false);
-    },
-    onError: () => {
-      toast.error('Gagal menghapus laporan fasilitas');
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) {
+      setActionMode(initialMode);
+      setSelectedUrgensi(data.prioritas || 'Sedang');
+      setAlasanPenolakan(data.alasanPenolakan || '');
     }
-  });
-
-  const handleOpenModal = (mode: 'assign' | 'reject') => {
-    setActionMode(mode);
-    setSelectedUrgensi(data.prioritas || 'Sedang');
-    setAlasanPenolakan(data.alasanPenolakan || '');
-    setAssignOpen(true);
-  };
+  }
 
   const currentStatus = normalizeReportStatus(data.status);
   const isReassign = currentStatus === 'DITUGASKAN';
@@ -112,7 +114,7 @@ export function CellAction({ data }: CellActionProps) {
           return;
         }
         await queryClient.invalidateQueries({ queryKey: productKeys.all });
-        setAssignOpen(false);
+        onOpenChange(false);
         toast.success(`Laporan "${data.name}" ditolak dan disimpan ke database.`);
       } catch {
         toast.error('Gagal menyimpan penolakan laporan ke database.');
@@ -154,11 +156,11 @@ export function CellAction({ data }: CellActionProps) {
         return;
       }
       await queryClient.invalidateQueries({ queryKey: productKeys.all });
-      setAssignOpen(false);
+      onOpenChange(false);
       toast.success(
         isReassign
           ? `Laporan dialihkan (reassign) ke ${teknisi.nama} dengan status Ditugaskan.`
-          : `Laporan ditugaskan ke ${teknisi.nama} (Urgensi: ${selectedUrgensi}, Status: Ditugaskan).`
+          : `Laporan dikonfirmasi & diteruskan ke ${teknisi.nama} (Status: Ditugaskan).`
       );
     } catch {
       toast.error('Gagal menyimpan penugasan teknisi ke database.');
@@ -166,16 +168,7 @@ export function CellAction({ data }: CellActionProps) {
   };
 
   return (
-    <>
-      <AlertModal
-        isOpen={open}
-        onClose={() => setOpen(false)}
-        onConfirm={() => deleteMutation.mutate(data.id)}
-        loading={deleteMutation.isPending}
-      />
-
-      {/* Modal Penugasan Teknisi / Penolakan Laporan (UC-03 & UC-05) */}
-      <Dialog open={assignOpen} onOpenChange={setAssignOpen}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className='sm:max-w-2xl max-h-[92vh] overflow-y-auto p-6'>
           <form onSubmit={handleConfirmAction}>
             <DialogHeader className='text-left space-y-1 pb-3 border-b'>
@@ -342,7 +335,7 @@ export function CellAction({ data }: CellActionProps) {
             </div>
 
             <DialogFooter className='gap-2 pt-3 border-t'>
-              <Button type='button' variant='outline' size='sm' onClick={() => setAssignOpen(false)}>
+              <Button type='button' variant='outline' size='sm' onClick={() => onOpenChange(false)}>
                 Batal
               </Button>
               <Button
@@ -351,12 +344,97 @@ export function CellAction({ data }: CellActionProps) {
                 variant={actionMode === 'reject' ? 'destructive' : 'default'}
               >
                 <Icons.check className='mr-1.5 size-3.5' />
-                {actionMode === 'reject' ? 'Simpan Penolakan' : 'Simpan Penugasan'}
+                {actionMode === 'reject'
+                  ? 'Simpan Penolakan'
+                  : isReassign
+                    ? 'Alihkan Teknisi'
+                    : 'Konfirmasi & Teruskan ke Teknisi'}
               </Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
+  );
+}
+
+export function AdminStatusActionCell({ data }: CellActionProps) {
+  const [modalOpen, setModalOpen] = useState(false);
+  const currentStatus = normalizeReportStatus(data.status);
+  const isClickable =
+    currentStatus === 'MENUNGGU_VERIFIKASI' || currentStatus === 'DITUGASKAN';
+
+  if (!isClickable) {
+    return <StatusBadge status={currentStatus} />;
+  }
+
+  return (
+    <>
+      <button
+        type='button'
+        onClick={(e) => {
+          e.stopPropagation();
+          setModalOpen(true);
+        }}
+        title={
+          currentStatus === 'MENUNGGU_VERIFIKASI'
+            ? 'Klik untuk verifikasi admin & teruskan ke teknisi'
+            : 'Klik untuk alihkan (reassign) teknisi'
+        }
+        className='group inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md'
+      >
+        <StatusBadge
+          status={currentStatus}
+          className='cursor-pointer transition-colors group-hover:border-primary group-hover:bg-primary/10 group-hover:text-foreground'
+        />
+      </button>
+
+      <AdminVerifyAssignDialog
+        data={data}
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        initialMode='assign'
+      />
+    </>
+  );
+}
+
+export function CellAction({ data }: CellActionProps) {
+  const [open, setOpen] = useState(false);
+  const [assignOpen, setAssignOpen] = useState(false);
+  const [modalMode, setModalMode] = useState<'assign' | 'reject'>('assign');
+  const router = useRouter();
+
+  const deleteMutation = useMutation({
+    ...deleteProductMutation,
+    onSuccess: () => {
+      toast.success('Laporan fasilitas berhasil dihapus');
+      setOpen(false);
+    },
+    onError: () => {
+      toast.error('Gagal menghapus laporan fasilitas');
+    }
+  });
+
+  const handleOpenModal = (mode: 'assign' | 'reject') => {
+    setModalMode(mode);
+    setAssignOpen(true);
+  };
+
+  return (
+    <>
+      <AlertModal
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        onConfirm={() => deleteMutation.mutate(data.id)}
+        loading={deleteMutation.isPending}
+      />
+
+      <AdminVerifyAssignDialog
+        data={data}
+        open={assignOpen}
+        onOpenChange={setAssignOpen}
+        initialMode={modalMode}
+      />
 
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger render={<Button variant='ghost' className='h-8 w-8 p-0' />}>
